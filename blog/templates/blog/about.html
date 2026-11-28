@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}About Justin Smethers | Senior Analytics Engineer{% endblock %}
+
+{% block page_metadata %}
+<meta name="description" content="About Justin Smethers, a senior analytics engineer at Brooklyn Data who writes about analytics engineering, Python, and AI tools.">
+{% include "blog/profile_schema.html" with profile_image="blog/images/justin-smethers-portrait.jpg" only %}
+{% endblock %}
+
+{% block content %}
+<article class="author-page" aria-labelledby="author-title">
+    <div class="author-copy">
+        <h1 id="author-title">Justin Smethers</h1>
+        <p>I’m a senior analytics engineer at Brooklyn Data. My work focuses on building data models and reliable metrics for analytics teams.</p>
+        <p>I write about analytics engineering, Python, and what I learn using AI tools to build software.</p>
+        <ul class="author-links" aria-label="Find my work">
+            <li><a class="profile-link" href="{% url 'home' %}">Read the blog</a></li>
+            <li><a class="profile-link" href="https://github.com/JustinSmethers">GitHub</a></li>
+            <li><a class="profile-link" href="https://www.linkedin.com/in/justinsmethers/">LinkedIn</a></li>
+        </ul>
+    </div>
+    <img class="author-portrait" src="{% static 'blog/images/justin-smethers-portrait.jpg' %}"
+         alt="Justin Smethers in a navy sweatshirt" width="855" height="1200">
+</article>
+{% endblock %}

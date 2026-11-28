@@ -111,7 +111,7 @@ test('filters posts by tag', async ({ page }) => {
   expect(visibleAfterReset).toBeGreaterThanOrEqual(visible.length);
 });
 
-test('static sitemap lists the blog homepage and every post', async ({ page, request }) => {
+test('static sitemap lists the homepage, author page, posts, and profile images', async ({ page, request }) => {
   test.skip(!process.env.STATIC_SITE && !process.env.PLAYWRIGHT_BASE_URL, 'Static hosting check');
   const origin = 'https://justinsmethers.com';
 
@@ -128,5 +128,9 @@ test('static sitemap lists the blog homepage and every post', async ({ page, req
   expect(sitemap.status()).toBe(200);
   const xml = await sitemap.text();
   const locations = Array.from(xml.matchAll(/<loc>([^<]+)<\/loc>/g), match => match[1]);
-  expect(locations.sort()).toEqual(['/', ...postPaths].map(path => origin + path).sort());
+  expect(locations.sort()).toEqual(['/', '/about/', ...postPaths].map(path => origin + path).sort());
+  const imageLocations = Array.from(xml.matchAll(/<image:loc>([^<]+)<\/image:loc>/g), match => match[1]);
+  expect(imageLocations).toEqual(['headshot', 'portrait'].map(name =>
+    `${origin}/static/blog/images/justin-smethers-${name}.jpg`,
+  ));
 });
