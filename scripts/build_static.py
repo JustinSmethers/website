@@ -20,6 +20,7 @@ def main() -> None:
     django.setup()
 
     from django.core.management import call_command
+    from django.templatetags.static import static
     from django.test import Client, override_settings
     from django.urls import reverse
 
@@ -39,7 +40,11 @@ def main() -> None:
             call_command("collectstatic", verbosity=0, interactive=False, ignore=["*.md", "admin"])
 
         client = Client()
-        canonical_paths = [reverse("home")]
+        profile_images = {
+            reverse("home"): "blog/images/justin-smethers-headshot.jpg",
+            reverse("about"): "blog/images/justin-smethers-portrait.jpg",
+        }
+        canonical_paths = list(profile_images)
         canonical_paths.extend(reverse("blog:blog_detail", args=[post.post_name]) for post in posts)
         # Some browsers cached the previous root-to-blog 301. Keeping the old
         # index available prevents those redirects from looping.
@@ -51,10 +56,17 @@ def main() -> None:
             page.parent.mkdir(parents=True, exist_ok=True)
             page.write_bytes(response.content)
 
-        sitemap = Element("urlset", xmlns="http://www.sitemaps.org/schemas/sitemap/0.9")
+        sitemap = Element(
+            "urlset",
+            xmlns="http://www.sitemaps.org/schemas/sitemap/0.9",
+            attrib={"xmlns:image": "http://www.google.com/schemas/sitemap-image/1.1"},
+        )
         for path in canonical_paths:
-            location = SubElement(SubElement(sitemap, "url"), "loc")
-            location.text = f"{SITE_ORIGIN}{path}"
+            entry = SubElement(sitemap, "url")
+            SubElement(entry, "loc").text = f"{SITE_ORIGIN}{path}"
+            if path in profile_images:
+                image = SubElement(entry, "image:image")
+                SubElement(image, "image:loc").text = f"{SITE_ORIGIN}{static(profile_images[path])}"
         ElementTree(sitemap).write(staged / "sitemap.xml", encoding="utf-8", xml_declaration=True)
         (staged / "robots.txt").write_text(
             f"User-agent: *\nSitemap: {SITE_ORIGIN}/sitemap.xml\n",

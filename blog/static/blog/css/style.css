@@ -1704,3 +1704,62 @@ h6 {
 .post-content p:last-child {
     margin-bottom: 0;
 }
+
+.profile-link {
+    color: #93c5fd;
+    text-decoration: underline;
+    text-underline-offset: 0.18em;
+}
+
+.profile-link:hover {
+    color: #bfdbfe;
+}
+
+.author-page {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 320px);
+    align-items: center;
+    gap: clamp(24px, 6vw, 72px);
+    width: 100%;
+    max-width: 900px;
+    margin: clamp(24px, 6vw, 72px) auto;
+}
+
+.author-copy h1 {
+    color: #fff;
+    font-size: clamp(32px, 5vw, 52px);
+    font-weight: 700;
+    line-height: 1.12;
+    margin: 0 0 24px;
+}
+
+.author-copy p {
+    font-size: 18px;
+    line-height: 1.65;
+    margin: 0 0 16px;
+}
+
+.author-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px 20px;
+    list-style: none;
+    padding: 0;
+    margin: 24px 0 0;
+}
+
+.author-portrait {
+    width: 100%;
+    height: auto;
+    border-radius: 8px;
+}
+
+@media (max-width: 650px) {
+    .author-page {
+        grid-template-columns: 1fr;
+    }
+
+    .author-portrait {
+        max-width: 320px;
+    }
+}

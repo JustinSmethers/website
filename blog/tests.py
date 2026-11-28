@@ -78,3 +78,12 @@ class HomePageTests(TestCase):
 
         self.assertContains(old_blog, '<link rel="canonical" href="https://justinsmethers.com/">')
         self.assertEqual(old_blog.content, root.content)
+
+
+class AboutPageTests(TestCase):
+    def test_about_page_has_a_canonical_url_and_a_local_portrait(self):
+        response = self.client.get("/about/")
+
+        self.assertTemplateUsed(response, "blog/about.html")
+        self.assertContains(response, '<link rel="canonical" href="https://justinsmethers.com/about/">')
+        self.assertContains(response, 'src="/static/blog/images/justin-smethers-portrait.jpg"')

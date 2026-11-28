@@ -1,0 +1,23 @@
+{% load static %}
+<script type="application/ld+json">
+{
+    "@context": "https://schema.org",
+    "@type": "ProfilePage",
+    "mainEntity": {
+        "@type": "Person",
+        "@id": "https://justinsmethers.com/#justin-smethers",
+        "name": "Justin Smethers",
+        "url": "https://justinsmethers.com/",
+        "image": "https://justinsmethers.com{% static profile_image %}",
+        "jobTitle": "Senior Analytics Engineer",
+        "worksFor": {
+            "@type": "Organization",
+            "name": "Brooklyn Data"
+        },
+        "sameAs": [
+            "https://www.linkedin.com/in/justinsmethers/",
+            "https://github.com/JustinSmethers"
+        ]
+    }
+}
+</script>
