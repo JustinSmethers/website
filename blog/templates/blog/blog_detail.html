@@ -15,7 +15,9 @@
     <div class="blog-post white-glow">
         <a href="{% url 'home' %}" class="back-button">< Back</a>
         <div class="header-container">
-            <img src="{{ post.thumbnail }}" alt="Thumbnail" class="thumbnail">
+            {% if post.thumbnail %}
+                <img src="{{ post.thumbnail }}" alt="Thumbnail" class="thumbnail">
+            {% endif %}
             <div class="header-text">
                 <p class="post-title">{{ post.title }}</p>
                 <p class="post-description">{{ post.description }}</p>
