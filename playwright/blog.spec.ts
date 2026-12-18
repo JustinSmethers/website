@@ -144,7 +144,7 @@ test('weekly reading stays separate from filtered writing on mobile', async ({ p
   const count = await issues.count();
   expect(count).toBeGreaterThan(0);
   expect(count).toBeLessThanOrEqual(3);
-  await page.getByRole('button', { name: 'NOTES' }).click();
+  await page.getByRole('group', { name: 'Filter writing by tag' }).getByRole('button', { name: 'NOTES' }).click();
   await expect(issues).toHaveCount(count);
   await expect(page.locator('.post-list [data-tags~="reading"]')).toHaveCount(0);
   const archive = reading.locator('summary');

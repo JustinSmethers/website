@@ -49,6 +49,7 @@
 
   // The placard is a normal link. The character is a separate touch / keyboard toggle.
   function lower() {
+    clearTimeout(hoverTimer);
     if (!raised) return;
     raised.classList.remove('raised');
     raised.querySelector('button').setAttribute('aria-expanded', 'false');
@@ -61,24 +62,22 @@
     raised = item;
     pinned = pin;
     const sign = item.querySelector('a');
-    const top = item.getBoundingClientRect().top;
     item.classList.add('raised');
     item.querySelector('button').setAttribute('aria-expanded', 'true');
-    const height = item.querySelector('.description').offsetHeight;
-    const shift = Math.min(height+4, Math.max(0, top-10));
-    item.style.setProperty('--lift', -shift + 'px');
-    item.style.setProperty('--bridge', shift + 'px');
-    if (pin) {
-      const bottom = sign.getBoundingClientRect().bottom + height - shift;
-      if (bottom > innerHeight) window.scrollBy(0, bottom - innerHeight + 16);
-    }
+    if (pin) sign.scrollIntoView({block: 'nearest', inline: 'nearest'});
   }
+  let hoverTimer;
   items.forEach(item => {
     const character = item.querySelector('button');
-    item.addEventListener('pointerenter', e => {
-      if (e.pointerType === 'mouse' && !pinned && !running.size) lift(item);
+    character.addEventListener('pointerenter', e => {
+      if (e.pointerType !== 'mouse' || pinned || running.size) return;
+      clearTimeout(hoverTimer);
+      hoverTimer = setTimeout(() => {
+        if (character.matches(':hover') && !pinned && !running.size) lift(item);
+      }, 140);
     });
     item.addEventListener('pointerleave', () => {
+      clearTimeout(hoverTimer);
       if (raised === item && !pinned) lower();
     });
     character.onclick = () => {
@@ -92,7 +91,7 @@
       if (raised === item && !item.contains(e.relatedTarget)) lower();
     });
   });
-  document.addEventListener('pointerdown', e => {
+  document.addEventListener('click', e => {
     if (raised && !raised.contains(e.target)) lower();
   });
   document.addEventListener('keydown', e => { if (e.key === 'Escape') lower(); });
@@ -113,7 +112,16 @@
       item.classList.toggle('reverse',reverse);
       if (i % cols === 0) ends.push(item);
     });
-    const positions = ends.map(el => el.offsetTop + el.offsetHeight - 3);
+    const positions = ends.map(el => el.offsetTop + el.offsetHeight - 7);
+    const extra = $('.lounge');
+    const free = (cols - visible.length % cols) % cols;
+    if (extra) {
+      extra.hidden = !free;
+      extra.style.bottom = 'calc(var(--rail) + 11px)';
+      extra.style.width = (100 * free / cols - 2) + '%';
+      extra.style.left = ends.length % 2 ? 'auto' : '0';
+      extra.style.right = ends.length % 2 ? '0' : 'auto';
+    }
     positions.forEach((y,i) => {
       const belt = document.createElement('div');
       belt.className = i%2 ? 'belt reverse' : 'belt';
@@ -121,6 +129,11 @@
       const arrow = document.createElement('b');
       arrow.textContent = i%2 ? '‹‹‹' : '›››';
       belt.append(arrow);
+      if (i < positions.length-1) {
+        const turn = document.createElement('i');
+        turn.style.height = positions[i+1]-y+'px';
+        belt.append(turn);
+      }
       tracks.append(belt);
     });
   }
@@ -196,5 +209,12 @@
   $('.actions').hidden = false;
   changeView(getSetting('view') !== 'list' && !!$('.passenger svg'));
   new ResizeObserver(() => layout()).observe($('.post-list'));
-  window.addEventListener('resize', () => {lower();stopWalking();layout();});
+  let lastWidth = innerWidth;
+  window.addEventListener('resize', () => {
+    if (innerWidth === lastWidth) return;
+    lastWidth = innerWidth;
+    lower();
+    stopWalking();
+    layout();
+  });
 })();

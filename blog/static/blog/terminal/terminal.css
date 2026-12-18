@@ -47,7 +47,7 @@ nav a:hover,footer a:hover,.reading-list a:hover span:first-of-type {text-decora
   overflow:hidden;
 }
 .panorama {position:absolute;inset:0;z-index:-1;overflow:hidden}
-.panorama svg {position:absolute;bottom:-2px;left:50%;transform:translateX(-50%);width:1440px;max-width:none}
+.panorama svg {overflow:visible;position:absolute;bottom:-2px;left:50%;transform:translateX(-50%);width:1440px;max-width:none}
 .profile-banner::after {
   content:"";position:absolute;inset:0;z-index:-1;
   background:radial-gradient(#1738470d .7px,transparent .95px) 0 0/4px 4px;
@@ -70,7 +70,7 @@ h1 {
 .papers {flex:1;min-width:0}
 .papers h2 {font-family:Georgia,serif;letter-spacing:-.04em;font-weight:700;font-style:italic;margin-bottom:8px}
 .reading-list a {
-  display:grid;grid-template-columns:135px 1fr 24px;gap:14px;
+  display:grid;grid-template-columns:135px 1fr 26px;gap:14px;
   align-items:baseline;min-height:42px;padding:10px 0;border-top:1px dashed #9e9f8c;
   font-size:16px;font-weight:500;line-height:1.35;
 }
@@ -157,26 +157,12 @@ body:not(.queue) .passenger,body:not(.queue) .open,body:not(.queue) .tracks {dis
 .queue .placard:before {
   content:"";position:absolute;left:10px;right:10px;bottom:-18px;height:18px;
 }
-.queue .description {
-  display:none;
-  position:absolute;
-  left:-2.5px;right:-2.5px;top:calc(100% - 8px);padding:0 14px 13px;
-  border:2.5px solid var(--ink);border-top:0;
-  border-radius:0 0 11px 11px;
-  box-shadow:0 3px 0 var(--ink);
-  background:#fff4c7;
-}
-.open {display:block;font-weight:800;font-size:15px;margin-top:10px}
-.queue .raised {z-index:5}
-.queue .raised .placard {
-  background:#fff4c7;
-  border-radius:11px 11px 0 0;
-  transform:translateY(var(--lift,0));
-}
+.queue .description {display:none}
 .queue .raised .description {display:block}
-.queue .raised .description:after {
-  content:"";position:absolute;bottom:-22px;left:0;width:100%;height:22px;
-}
+.queue .raised .placard {background:#fff4c7;transform:translateY(-8px)}
+.queue .placard:hover h3 {text-decoration:underline;text-underline-offset:3px}
+.queue .post-list {overflow-anchor:none}
+.open {display:block;font-weight:800;font-size:15px;margin-top:10px}
 .raised .paw {transform:translateY(-8px)}
 .raised .head {transform:rotate(-6deg) translateY(-4px)}
 .head,.body,.foot,.blink,.bag,.clerk,.paw {transform-box:fill-box;transform-origin:center}
@@ -214,7 +200,7 @@ footer .wrap {justify-content:space-between;flex-wrap:wrap;gap:14px;font-size:14
 @media (min-width:1580px) {
   :root {--cols:4}
   .wrap {width:min(1510px,91%)}
-  .panorama svg {width:100%;height:100%;object-fit:cover}
+
 }
 @media (max-width:1179px) {
   :root {--cols:2;--gap:36px}
@@ -224,13 +210,13 @@ footer .wrap {justify-content:space-between;flex-wrap:wrap;gap:14px;font-size:14
   .intro {margin-top:5px;width:min(505px,56%)}
   .intro p {max-width:425px}
   .stand .wrap {gap:24px}
-  .reading-list a {grid-template-columns:105px 1fr 18px}
+  .reading-list a {grid-template-columns:105px 1fr 26px}
 }
 @media (max-width:920px) {
   :root {--avatar:89px;--gap:20px}
-  .panorama svg {left:47%;width:1170px}
+  .panorama svg {left:49%;width:1170px}
   .intro {width:54%}
-  .intro p {max-width:370px}
+  .intro p {max-width:350px}
   .toolbar {gap:10px}
   .filters button,.actions button {padding:7px 12px}
   .queue .placard {padding:11px}
@@ -336,5 +322,26 @@ body:not(.paused) .belt.reverse:after {animation-direction:reverse}
 .about {display:flex;align-items:center;gap:8px}
 .about img {border-radius:100%;border:2px solid var(--ink);object-fit:cover}
 @media (max-width:480px) {.about img {display:none}}
-@media (max-width:759px) {.queue .post-list-item.reverse {flex-direction:row-reverse}}
-.raised .placard:after {content:"";position:absolute;left:0;right:0;top:100%;height:var(--bridge,0)}
+
+.hint {display:none}
+.queue .hint {display:block;color:#455963;font-size:14px;line-height:1.4}
+.lounge {position:absolute;text-align:center;pointer-events:none}
+.lounge svg {width:clamp(240px,82%,305px);margin:auto}
+body:not(.queue) .lounge {display:none}
+.belt i {
+  position:absolute;top:11px;right:-21px;width:29px;
+  border:2px dashed #718685;border-left:0;border-radius:0 16px 16px 0;
+  z-index:-1;
+}
+.belt.reverse i {right:auto;left:-21px;transform:scaleX(-1)}
+.tracks {isolation:isolate}
+@media (max-width:920px) {
+  .wake {display:none}
+  .belt i {right:-16px}
+  .belt.reverse i {left:-16px}
+}
+@media (max-width:759px) {
+  .queue .hint {margin:10px 0 4px}
+  .belt i {right:-12px}
+  .belt.reverse i {left:-12px}
+}

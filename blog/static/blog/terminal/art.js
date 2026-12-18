@@ -184,9 +184,34 @@
       box(26,3,14,12,1,'#b8ebed',1.6)+box(5,13,14,4,1,ink,0)+
       dot(12,30,7)+dot(12,30,3,ivory)+dot(47,30,7)+dot(47,30,3,ivory)),'tug');
   }
+  function lounge() {
+    const bench = repeat(3,i=>group(`translate(${i*58} 0)`,
+      path('M4 109V49Q4 41 14 41H49L54 47V109Z',i===1?'#769eae':'#8eb4bd')+
+      box(4,95,50,11,4,'#bad4d2',2.5)+path('M2 82H10V106M47 82H55V106M14 109v13m26-13v13','none',4)));
+    const nap = group('translate(18 24) scale(.78)',
+      path('M31 80C27 26 133 28 122 84C111 97 39 95 31 80Z','#efa76b')+
+      path('M111 70Q148 93 148 57Q146 43 158 52Q171 97 123 93L95 87', '#efa76b',4)+
+      path('M76 45l4 10m13-8 1 10m26 21 3 10m12-9 3 11','none',5)+
+      path('M11 66L11 35L31 46Q46 41 58 45L75 32L76 65C88 98 1 103 11 66Z',ivory,3.8)+
+      path('M13 39l18 9-18 10Zm61-2-14 11 13 11Z','#efa76b',0)+
+      path('M20 67q6 5 11 0m20 0q6 5 12 0M38 73l4 3 3-3Z','none',3)+
+      oval(26,87,11,6,ivory,3)+oval(63,87,12,6,ivory,3));
+    return svg('0 0 312 132',
+      oval(156,124,145,5,'#153e4420')+group('translate(21 0)',bench+nap)+
+      group('translate(223 0)',path('M34 26v78','none',6)+
+        box(1,10,67,37,4,ink)+
+        '<text x="35" y="36" font-family="monospace" font-weight="bold" fill="#ffda7b" text-anchor="middle" font-size="22" stroke="none">Zzz</text>'+
+        group('translate(-10 -64) scale(1.7)',satchel(gold))+
+        group('translate(24 -28) scale(1.33)',satchel(green)))+
+      group('',path('M97 38h8l-8 9h8m5-26h11l-11 12h11m7-29h14l-14 16h14','none',2.4),'clerk'),3);
+  }
   function panorama() {
-    // Sky is sized to the terminal. The runway repeats past the edges on wide screens.
+    // Extend the pavement beyond the central scene on wide displays.
     return svg('0 0 1440 312',
+      box(-1800,262,5040,50,0,'#a9c4be',0)+
+      box(-1800,269,5040,16,0,'#648288',0)+
+      path('M-1800 263h5040M-1800 308h5040','none',3)+
+      '<path d="M-1800 276h5040" stroke="#fff9e4" stroke-dasharray="22 24"/>'+
       dot(1115,148,78,'#ffcc64')+dot(1115,148,68,'#ffda81')+
       cloud(622,110,.74)+cloud(1112,127,.95)+cloud(1330,79,1.22)+cloud(-94,120,1.08)+
       cloud(720,168,1.55)+cloud(1065,176,.65)+cloud(56,204,.85)+
@@ -207,9 +232,9 @@
         '<text x="9" y="24" font-size="18" font-family="monospace" stroke="none" font-weight="900">A1</text>'+
         path('M55 17h22l-8-8 3-3 12 11-12 11-3-3 8-7H55Z',ivory,0))+
       group('translate(0 272) scale(.78)',tug())+
-      group('translate(825 92) rotate(-12 142 61)',
+      group('translate(825 72) rotate(-12 142 61)',
         group('',airliner(),'plane'))+
-      path('M807 181l-46 10M774 198l-37 9m39-35-22 4','none',2.4)+
+      group('',path('M807 181l-46 10M774 198l-37 9m39-35-22 4','none',2.4),'wake')+
       path('M690 76q6-4 12 3 4-9 12-8m531 36q8-6 14 1 5-9 12-7m13 22q5-4 9 1 3-7 8-5','none',2.5),3);
   }
   const put = (selector, draw) => {
@@ -218,6 +243,7 @@
   };
   put('.panorama', panorama);
   put('.kiosk', stand);
+  put('.lounge', lounge);
   document.querySelectorAll('.post-list-item').forEach((post,i) => {
     const puppet = post.querySelector('.passenger');
     puppet.innerHTML = traveler(post.dataset.slug);

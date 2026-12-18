@@ -26,7 +26,8 @@ test('airport signs fit on phones, split windows, tablets and desktops', async (
       const tracks = [...document.querySelectorAll('.belt')].map(el=>el.getBoundingClientRect().top);
       document.querySelectorAll('.passenger').forEach(el=>{
         const b = el.getBoundingClientRect();
-        if (!tracks.some(y=>Math.abs(b.bottom-y) <= 5)) errors.push('misaligned feet');
+        const feet = b.bottom - b.width * 7 / 110;
+        if (!tracks.some(y=>Math.abs(feet-y) <= 4)) errors.push('misaligned feet');
       });
       return errors;
     });
@@ -58,6 +59,9 @@ test('touch preview leaves the title as a direct link', async ({ browser }) => {
   const first = page.locator('.post-list-item').first();
   await first.locator('button').tap();
   await expect(first.locator('.description')).toBeVisible();
+  const controls = await page.locator('.toolbar').boundingBox();
+  const sign = await first.locator('a').boundingBox();
+  expect(sign!.y).toBeGreaterThan(controls!.y + controls!.height);
   await first.locator('a').tap();
   await expect(page).toHaveURL(/\/blog\/post\//);
   await page.close();

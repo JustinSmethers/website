@@ -76,8 +76,10 @@
                 {% endfor %}
             </div>
         </div>
+        <p class="hint">Tap a traveler for a preview, or the sign to read.</p>
         <div class="concourse">
             <div class="tracks" aria-hidden="true"></div>
+            <div class="lounge" aria-hidden="true" hidden></div>
             <ol class="post-list">
                 {% for post in posts %}
                 <li class="post-list-item" data-tags="{{ post.tags|join:',' }}" data-slug="{{ post.post_name }}">
