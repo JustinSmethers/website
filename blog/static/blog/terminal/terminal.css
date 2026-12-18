@@ -346,6 +346,11 @@ body:not(.queue) .lounge {display:none}
   .belt i:after {width:18px;right:-10px;background-size:13px 17px}
 }
 
+@media (max-width:380px) {
+  .belt i {right:-6px}
+  .belt.reverse i {left:-6px}
+}
+
 @keyframes glitter {0%,55%,100% {opacity:1} 70% {opacity:.2}}
 @keyframes beacon {0%,80%,100% {fill:var(--red)} 90% {fill:#fffab8}}
 @keyframes swing {0%,72%,100% {rotate:0deg} 82% {rotate:9deg} 91% {rotate:-3deg}}
