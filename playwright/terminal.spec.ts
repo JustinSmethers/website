@@ -28,6 +28,12 @@ test('conveyor signs fit on phones, split windows, tablets and desktops', async 
         }
         rects.push(b);
       });
+      document.querySelectorAll<HTMLElement>('.film').forEach(card=>{
+        const box = card.querySelector('.screen')!.getBoundingClientRect();
+        const title = card.querySelector('h3')!;
+        if (box.width < 206 || box.height < 206 || title.scrollWidth > title.clientWidth + 1 ||
+            title.getBoundingClientRect().top < box.bottom) errors.push('recording clipped');
+      });
       const tracks = [...document.querySelectorAll('.belt')].map(el=>el.getBoundingClientRect().top);
       document.querySelectorAll('.passenger').forEach(el=>{
         const b = el.getBoundingClientRect();

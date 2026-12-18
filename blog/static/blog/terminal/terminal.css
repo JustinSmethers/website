@@ -189,9 +189,9 @@ body:not(.queue) .passenger,body:not(.queue) .open,body:not(.queue) .tracks {dis
   background:var(--wheel) left center/18px 18px no-repeat,var(--wheel) right center/18px 18px no-repeat;
 }
 .belt i:after {
-  content:"↓";position:absolute;top:50%;right:-11px;transform:translateY(-50%);
-  width:20px;height:25px;text-align:center;line-height:21px;font:900 19px/22px Arial,sans-serif;
-  background:var(--ink);color:#ffda68;border-radius:14px;
+  content:"";position:absolute;top:50%;right:-12px;transform:translateY(-50%);
+  width:22px;height:27px;border-radius:14px;
+  background:var(--ink) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 20'%3E%3Cpath d='M8 3v14m-6-6 6 6 6-6' fill='none' stroke='%23ffda68' stroke-width='3' stroke-linejoin='round' stroke-linecap='round'/%3E%3C/svg%3E") center/15px 19px no-repeat;
 }
 footer {border-top:2px solid var(--ink);background:var(--paper)}
 footer .wrap {justify-content:space-between;flex-wrap:wrap;gap:14px;font-size:14px;font-weight:bold;padding:24px 0}
@@ -343,7 +343,7 @@ body:not(.queue) .lounge {display:none}
   .queue .hint {margin:10px 0 4px}
   .belt i {right:-10px}
   .belt.reverse i {left:-10px}
-  .belt i:after {width:16px;right:-8px;font-size:16px}
+  .belt i:after {width:18px;right:-10px;background-size:13px 17px}
 }
 
 @keyframes glitter {0%,55%,100% {opacity:1} 70% {opacity:.2}}

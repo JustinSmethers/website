@@ -201,7 +201,7 @@
       box(12,187,59,32,2,'#396273',2.6)+
       repeat(4,j=>box(15+14*j,190,11,26,0,j===1?'#a8e4de':'#78b1bb',0))+
       path('M13 202h57M17 228h14M9 235h11M57 247h17','none',2.4)));
-    return chimney(935,100)+chimney(983,78)+
+    return chimney(935,110)+chimney(983,90)+
       path('M831 251V195Q831 182 845 182H898M1101 241h156v-30h79','none',16)+
       '<path d="M831 251V195Q831 182 845 182H898M1101 241h156v-30h79" fill="none" stroke="#ffa543" stroke-width="10"/>'+
       box(811,213,89,59,3,'#7dbead')+box(819,207,81,8,1,ivory)+
@@ -215,7 +215,7 @@
       repeat(5,i=>box(1261+i*20,241,14,19,1,'#648c95',2.2));
   }
   function parcels() {
-    return group('',repeat(23,i=>group(`translate(${i*172-1060} 0)`,
+    return group('',repeat(29,i=>group(`translate(${i*172-2092} 0)`,
       box(0,242,45,34,2,['#ffc564','#92d3cf','#f99161'][i%3],2.6)+
       path('M17 243h11v11l-5-3-6 3Z',ivory,1.6)+
       (i%3===1 ? path('M16 259l-5 4 5 4m13-8 5 4-5 4m-5-9-4 10','none',2.4) :

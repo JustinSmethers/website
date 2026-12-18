@@ -8,7 +8,7 @@ test('factory layout proofs', async({page})=>{
       const parts=jpeg.toString('base64').match(/.{1,6000}/g)!;
       for(let i=0;i<parts.length;i++)console.log('PROOF-'+key+'-'+i+'-'+parts[i]);
     };
-    await shot(width,await page.screenshot({type:'jpeg',quality:78,fullPage:width>1000}));
-    if(width===396)await shot(397,await page.locator('.screening').screenshot({type:'jpeg',quality:80}));
+    await shot(width+1,await page.screenshot({type:'jpeg',quality:81,fullPage:width>1000}));
+    if(width===396)await shot(398,await page.locator('.screening').screenshot({type:'jpeg',quality:80}));
   }
 });
