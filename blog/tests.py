@@ -87,3 +87,34 @@ class AboutPageTests(TestCase):
         self.assertTemplateUsed(response, "blog/about.html")
         self.assertContains(response, '<link rel="canonical" href="https://justinsmethers.com/about/">')
         self.assertContains(response, 'src="/static/blog/images/justin-smethers-portrait.jpg"')
+
+
+class ReadingListTests(TestCase):
+    def test_only_show_archive_after_three_weeks(self):
+        from datetime import datetime, timezone
+
+        for day in (1, 8, 15, 22):
+            BlogPost.objects.create(
+                post_name=f"reading-{day}",
+                title=f"Reading {day}",
+                date_posted=datetime(2026, 12, day, tzinfo=timezone.utc),
+                tags=["reading"],
+            )
+            response = self.client.get("/")
+            if day < 22:
+                self.assertNotContains(response, "<details")
+
+        recent, archive = response.content.decode().split("<details")
+        self.assertEqual(recent.count('/blog/post/reading-'), 3)
+        self.assertIn('href="/blog/post/reading-22/"', recent)
+        self.assertIn('href="/blog/post/reading-1/"', archive)
+        self.assertIn("Show all 4 weeks", archive)
+
+    def test_reading_is_separate_from_notes(self):
+        BlogPost.objects.create(post_name="notes", title="Notes", tags=["notes"])
+        BlogPost.objects.create(post_name="weekly", title="Weekly", tags=["reading"])
+        response = self.client.get("/")
+        self.assertContains(response, 'href="/blog/post/weekly/"', count=1)
+        self.assertContains(response, 'data-filter-tag="notes"')
+        self.assertNotContains(response, 'data-filter-tag="reading"')
+        self.assertEqual([post.post_name for post in response.context["posts"]], ["notes"])

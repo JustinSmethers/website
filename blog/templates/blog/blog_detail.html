@@ -11,6 +11,14 @@
 <link rel="stylesheet" href="{% static 'blog/css/style.css' %}" type="text/css">
 <link rel="stylesheet" href="{% static 'blog/css/pygments.css' %}" type="text/css">
 
+{% if "reading" in post.tags %}
+<article class="reading-issue">
+    <a href="{% url 'home' %}" class="back-button">← All writing</a>
+    <h1 class="post-title">{{ post.title }}</h1>
+    <p>By <a rel="author" href="{% url 'home' %}">Justin Smethers</a></p>
+    <div class="post-content">{{ post.content|safe }}</div>
+</article>
+{% else %}
 <div class="blog-post-wrapper">    
     <div class="blog-post white-glow">
         <a href="{% url 'home' %}" class="back-button">< Back</a>
@@ -40,4 +48,5 @@
         </div>
     </div>
 </div>
+{% endif %}
 {% endblock %}
