@@ -1,128 +1,112 @@
-{% extends "base.html" %}
 {% load static %}
-
-{% block title %}Justin Smethers | Senior Analytics Engineer{% endblock %}
-{% block canonical_path %}/{% endblock %}
-
-{% block page_metadata %}
-<meta name="description" content="Justin Smethers is a senior analytics engineer at Brooklyn Data. Read his writing on analytics engineering, Python, and AI agents.">
-{% include "blog/profile_schema.html" with profile_image="blog/images/justin-smethers-headshot.jpg" only %}
-{% endblock %}
-
-{% block content %}
-<div class="centered-content">
-    <div class="content-area">
-        <section class="profile-banner" aria-labelledby="profile-title">
-            <div class="profile-banner-content">
-                <div class="profile-avatar">
-                    <img src="{% static 'blog/images/justin-smethers-headshot.jpg' %}" alt="Justin Smethers profile" width="460" height="460">
-                </div>
-                <div class="profile-text">
-                    <h1 class="profile-heading" id="profile-title">Justin Smethers</h1>
-                    <p class="profile-description">I’m a senior analytics engineer at Brooklyn Data. I write about analytics engineering, Python, and how I use AI tools to build software.</p>
-                    <a class="profile-link" href="{% url 'about' %}">About me</a>
-                </div>
-            </div>
-        </section>
-        {% if reading %}
-        <section class="reading" aria-labelledby="reading-title">
-            <h2 class="index-heading" id="reading-title">
-                <svg aria-hidden="true" width="24" height="22" viewBox="0 0 24 22" fill="none" stroke-width="4">
-                    <path stroke="#93c5fd" d="M3 3v17"/>
-                    <path stroke="#c4b5fd" d="M9 1v19"/>
-                    <path stroke="#6ee7b7" d="M14 5l6 15"/>
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Justin Smethers | Senior Analytics Engineer</title>
+    <link rel="canonical" href="https://justinsmethers.com/">
+    <meta name="description" content="Justin Smethers is a senior analytics engineer at Brooklyn Data. Read his writing on analytics engineering, Python, and AI agents.">
+    {% include "blog/profile_schema.html" with profile_image="blog/images/justin-smethers-headshot.jpg" only %}
+    <link rel="stylesheet" href="{% static 'blog/terminal/terminal.css' %}">
+    <script defer src="{% static 'blog/terminal/art.js' %}"></script>
+    <script defer src="{% static 'blog/terminal/terminal.js' %}"></script>
+</head>
+<body>
+<a class="skip" href="#writing">Skip to writing</a>
+<header class="profile-banner">
+    <div class="panorama" aria-hidden="true"></div>
+    <div class="wrap">
+        <nav aria-label="Main">
+            <a class="wordmark" href="{% url 'home' %}" aria-label="Justin Smethers">
+                <svg aria-hidden="true" viewBox="0 0 92 34" width="79" height="30">
+                    <path fill="currentColor" d="M0 3h30l6 6H6zm9 9h23l3 6H15zm10 9h15l6 6H25zM92 3H62l-6 6h30zm-9 9H60l-3 6h20zm-10 9H58l-6 6h15z"/>
+                    <circle cx="46" cy="16" r="14.5" fill="#fb643d" stroke="currentColor" stroke-width="2.8"/>
+                    <path fill="#fff8de" d="m36 17 19-10-9 19-2-8z"/>
                 </svg>
-                What I’m reading
-            </h2>
-            {% include "blog/reading_list.html" with issues=reading|slice:":3" only %}
-            {% if reading|length > 3 %}
-            <details class="reading-archive">
-                <summary>
-                    <span class="show-more">Show all {{ reading|length }} weeks</span>
-                    <span class="show-less">Show fewer weeks</span>
-                </summary>
-                {% include "blog/reading_list.html" with issues=reading|slice:"3:" only %}
-            </details>
-            {% endif %}
-        </section>
-        {% endif %}
-        {% if posts %}
-        <section class="posts" aria-labelledby="writing-title">
-            <div class="writing-heading">
-                <h2 class="index-heading" id="writing-title">Writing</h2>
-                {% if all_tags %}
-                <div class="tag-filter__buttons" role="group" aria-label="Filter writing by tag">
-                    <button class="tag tag--filter tag--active" data-filter-tag="all" aria-pressed="true">All</button>
-                    {% for tag in all_tags %}
-                    <button class="tag tag--{{ tag }}" data-filter-tag="{{ tag }}" aria-pressed="false">{{ tag|upper }}</button>
-                    {% endfor %}
-                </div>
+                <span>JSM</span>
+            </a>
+            <a href="{% url 'about' %}" class="about" aria-label="About me">
+                <img src="{% static 'blog/images/justin-smethers-headshot.jpg' %}" alt="Justin Smethers profile" width="30" height="30">
+                About me</a>
+            <a href="https://github.com/JustinSmethers">GitHub <span aria-hidden="true">↗</span></a>
+            <a href="https://www.linkedin.com/in/justinsmethers/">LinkedIn <span aria-hidden="true">↗</span></a>
+        </nav>
+        <div class="intro">
+            <h1>Justin Smethers</h1>
+            <p>I’m a senior analytics engineer at Brooklyn Data. I write about analytics engineering, Python, and how I use AI tools to build software.</p>
+        </div>
+    </div>
+</header>
+<main>
+    {% if reading %}
+    <section class="stand" aria-labelledby="news-title">
+        <div class="wrap">
+            <div class="kiosk" aria-hidden="true"></div>
+            <div class="papers">
+                <h2 id="news-title">What I’m reading</h2>
+                {% include "blog/reading_list.html" with issues=reading|slice:":3" only %}
+                {% if reading|length > 3 %}
+                <details class="reading-archive">
+                    <summary><span class="show-more">Show all {{ reading|length }} weeks</span><span class="show-less">Show fewer weeks</span></summary>
+                    {% include "blog/reading_list.html" with issues=reading|slice:"3:" only %}
+                </details>
                 {% endif %}
             </div>
-            <ul class="post-list">
+        </div>
+    </section>
+    {% endif %}
+    {% if posts %}
+    <section id="writing" class="wrap" aria-labelledby="title">
+        <div class="toolbar">
+            <h2 id="title">Writing</h2>
+            <div class="actions" hidden>
+                <button id="motion" type="button" aria-label="Pause animation" title="Pause animation">
+                    <svg aria-hidden="true" viewBox="0 0 20 20" width="18" height="18"><path class="pause" d="M5 3h3.5v14H5zm6.5 0H15v14h-3.5z"/><path class="play" d="M5 2l13 8-13 8z"/></svg>
+                </button>
+                <button id="view" type="button">
+                    <svg aria-hidden="true" viewBox="0 0 20 20" width="18" height="18"><path d="M1 3h3v3H1zm0 6h3v3H1zm0 6h3v3H1zM7 3h12v3H7zm0 6h12v3H7zm0 6h12v3H7z"/></svg>
+                    <span>List view</span>
+                </button>
+            </div>
+            <div class="filters" role="group" aria-label="Filter writing by tag" hidden>
+                <button type="button" data-filter-tag="all" aria-pressed="true">All</button>
+                {% for tag in all_tags %}
+                <button type="button" data-filter-tag="{{ tag }}" aria-pressed="false">{{ tag|upper }}</button>
+                {% endfor %}
+            </div>
+        </div>
+        <div class="concourse">
+            <div class="tracks" aria-hidden="true"></div>
+            <ol class="post-list">
                 {% for post in posts %}
-                <li class="post-list-item" data-tags="{{ post.tags|join:',' }}">
-                    <a href="{% url 'blog:blog_detail' post.post_name %}">
-                        <div class="post-list-row">
-                            <span class="post-date">{{ post.date_posted|date:"M d, Y" }}</span>
-                            <div class="post-main-line">
-                                <h3 class="post-list-title">{{ post.title }}</h3>
-                                {% if post.description %}
-                                <p class="post-list-blurb">{{ post.description }}</p>
-                                {% endif %}
-                            </div>
-                            {% if post.tags %}
-                            <div class="post-tags" aria-label="Tags">
-                                <ul class="tag-list tag-list--compact">
-                                    {% for tag in post.tags %}
-                                    <li class="tag tag--{{ tag }}">{{ tag|upper }}</li>
-                                    {% endfor %}
-                                </ul>
-                            </div>
-                            {% endif %}
+                <li class="post-list-item" data-tags="{{ post.tags|join:',' }}" data-slug="{{ post.post_name }}">
+                    <button hidden class="passenger" type="button" aria-expanded="false" aria-label="Preview {{ post.title }}" aria-controls="summary-{{ forloop.counter }}"></button>
+                    <a href="{% url 'blog:blog_detail' post.post_name %}" class="placard">
+                        <div class="meta">
+                            {% for tag in post.tags %}<span class="tag {{ tag }}">{{ tag|upper }}</span>{% endfor %}
+                            <time class="post-date" datetime="{{ post.date_posted|date:'Y-m-d' }}">{{ post.date_posted|date:"M j, Y" }}</time>
+                        </div>
+                        <h3 class="post-list-title">{{ post.title }}</h3>
+                        <div class="description" id="summary-{{ forloop.counter }}">
+                            {% if post.description %}<p class="post-list-blurb">{{ post.description }}</p>{% endif %}
+                            <span class="open">Open {{ post.tags|first|default:"post" }} ↗</span>
                         </div>
                     </a>
                 </li>
                 {% endfor %}
-            </ul>
-        </section>
-        {% endif %}
+            </ol>
+        </div>
+        <p class="sr" role="status"></p>
+    </section>
+    {% endif %}
+</main>
+<footer>
+    <div class="wrap">
+        <span>© {% now "Y" %} Justin Smethers</span>
+        <span class="local-time">Ann Arbor, MI <time></time></span>
+        <a href="#top">Back to top ↑</a>
     </div>
-</div>
-<script>
-    (function() {
-        const filterButtons = Array.from(document.querySelectorAll('[data-filter-tag]'));
-        const postItems = Array.from(document.querySelectorAll('.post-list-item'));
-        if (!filterButtons.length || !postItems.length) {
-            return;
-        }
-
-        const setActive = (tag) => {
-            filterButtons.forEach((button) => {
-                const isActive = button.dataset.filterTag === tag;
-                button.classList.toggle('tag--active', isActive);
-                button.setAttribute('aria-pressed', isActive ? 'true' : 'false');
-            });
-        };
-
-        const applyFilter = (tag) => {
-            postItems.forEach((item) => {
-                const tags = (item.dataset.tags || '').split(',').filter(Boolean);
-                const shouldShow = tag === 'all' || tags.includes(tag);
-                item.style.display = shouldShow ? '' : 'none';
-            });
-        };
-
-        filterButtons.forEach((button) => {
-            button.addEventListener('click', () => {
-                const selectedTag = button.dataset.filterTag;
-                setActive(selectedTag);
-                applyFilter(selectedTag);
-            });
-        });
-
-        setActive('all');
-        applyFilter('all');
-    })();
-</script>
-{% endblock %}
+</footer>
+</body>
+</html>

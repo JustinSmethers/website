@@ -1,0 +1,84 @@
+import { expect, test } from '@playwright/test';
+
+test('airport signs fit on phones, split windows, tablets and desktops', async ({ page }) => {
+  await page.emulateMedia({reducedMotion: 'reduce'});
+  await page.goto('/');
+  await expect(page.locator('body')).toHaveClass(/queue/);
+  for (const width of [320, 375, 390, 430, 540, 640, 720, 768, 820, 912, 1024, 1180, 1280, 1440, 1600, 1920]) {
+    await page.setViewportSize({ width, height: 900 });
+    await expect.poll(() => page.locator('.belt').count()).toBe(
+      Math.ceil(await page.locator('.post-list-item').count() / (width < 760 ? 1 : width < 1180 ? 2 : width < 1580 ? 3 : 4))
+    );
+    const problems = await page.evaluate(() => {
+      const errors: string[] = [];
+      const rects: DOMRect[] = [];
+      if (document.documentElement.scrollWidth > innerWidth) errors.push('page overflow');
+      document.querySelectorAll<HTMLElement>('.post-list-title, .reading-list a, .intro p').forEach(el => {
+        const b = el.getBoundingClientRect();
+        if (!b.width || !b.height) return;
+        if (el.scrollWidth > el.clientWidth + 1 || b.left < 0 || b.right > innerWidth ||
+            parseFloat(getComputedStyle(el).fontSize) < 15) errors.push(el.innerText);
+        if (rects.some(a=>b.right>a.left && b.left<a.right && b.bottom>a.top && b.top<a.bottom)) {
+          errors.push('text collision ' + el.innerText);
+        }
+        rects.push(b);
+      });
+      const tracks = [...document.querySelectorAll('.belt')].map(el=>el.getBoundingClientRect().top);
+      document.querySelectorAll('.passenger').forEach(el=>{
+        const b = el.getBoundingClientRect();
+        if (!tracks.some(y=>Math.abs(b.bottom-y) <= 5)) errors.push('misaligned feet');
+      });
+      return errors;
+    });
+    expect(problems, String(width)).toEqual([]);
+  }
+});
+
+test('signs, reduced motion and a stable alternative to the queue', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/');
+  await expect(page.getByRole('button', { name: 'Play animation' })).toBeVisible();
+  const first = page.locator('.post-list-item').first();
+  await first.locator('button').click();
+  await expect(first.locator('.description')).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(first.locator('.description')).toBeHidden();
+  await page.getByRole('button', {name:'List view'}).click();
+  await expect(first.locator('.post-list-blurb')).toBeVisible();
+  await expect(first.locator('button')).toBeHidden();
+  await page.reload();
+  await page.getByRole('button', {name:'Queue view'}).click();
+  await first.locator('.passenger').hover();
+  await expect(first.locator('.description')).toBeVisible();
+});
+
+test('touch preview leaves the title as a direct link', async ({ browser }) => {
+  const page = await browser.newPage({hasTouch:true, isMobile:true,viewport:{width:390,height:844}});
+  await page.goto('/');
+  const first = page.locator('.post-list-item').first();
+  await first.locator('button').tap();
+  await expect(first.locator('.description')).toBeVisible();
+  await first.locator('a').tap();
+  await expect(page).toHaveURL(/\/blog\/post\//);
+  await page.close();
+});
+
+test('passengers exit, return and stop on pause', async ({page}) => {
+  await page.goto('/');
+  await page.locator('[data-filter-tag="notes"]').click();
+  await expect(page.locator('.ghost').first()).toBeAttached();
+  await expect(page.locator('.ghost')).toHaveCount(0);
+  await page.locator('[data-filter-tag="all"]').click();
+  await page.getByRole('button',{name:'Pause animation'}).click();
+  await expect(page.locator('.walking')).toHaveCount(0);
+  await expect(page.locator('.post-list-item:visible')).toHaveCount(await page.locator('.post-list-item').count());
+});
+
+test('the static writing and newsstand links work without scripts', async ({ browser }) => {
+  const page = await browser.newPage({javaScriptEnabled:false});
+  await page.goto('/');
+  await expect(page.locator('.post-list-item a').first()).toBeVisible();
+  await expect(page.locator('.reading-list a').first()).toBeVisible();
+  await expect(page.locator('.filters')).toBeHidden();
+  await page.close();
+});
