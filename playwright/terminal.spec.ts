@@ -9,9 +9,14 @@ test('airport signs fit on phones, split windows, tablets and desktops', async (
     await expect.poll(() => page.locator('.belt').count()).toBe(
       Math.ceil(await page.locator('.post-list-item').count() / (width < 760 ? 1 : width < 1180 ? 2 : width < 1580 ? 3 : 4))
     );
-    const problems = await page.evaluate(() => {
+    // Layout updates on the next ResizeObserver delivery, even within a breakpoint.
+    await expect.poll(() => page.evaluate(() => {
       const errors: string[] = [];
       const rects: DOMRect[] = [];
+      const sky = document.querySelector('.panorama svg')!.getBoundingClientRect();
+      const bio = document.querySelector('.intro p')!.getBoundingClientRect();
+      const clearance = width < 760 ? sky.height * 0.84 : sky.height * 0.31;
+      if (sky.bottom - bio.bottom < clearance) errors.push('bio touches scenery');
       if (document.documentElement.scrollWidth > innerWidth) errors.push('page overflow');
       document.querySelectorAll<HTMLElement>('.post-list-title, .reading-list a, .intro p').forEach(el => {
         const b = el.getBoundingClientRect();
@@ -30,8 +35,7 @@ test('airport signs fit on phones, split windows, tablets and desktops', async (
         if (!tracks.some(y=>Math.abs(feet-y) <= 4)) errors.push('misaligned feet');
       });
       return errors;
-    });
-    expect(problems, String(width)).toEqual([]);
+    }), {message: String(width)}).toEqual([]);
   }
 });
 

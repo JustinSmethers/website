@@ -41,7 +41,7 @@
     oval(54,57,15,10,ivory)+face(54,46,27)+
     path('M29 54l-16-3m16 7-15 3m62-7 14-4m-14 8 13 2','none',2);
   const robot = () =>
-    path('M49 24V10')+dot(49,9,6,red,2.8)+
+    path('M49 24V10')+group('',dot(49,9,6,red,2.8),'beacon')+
     box(10,38,82,23,7,red,3)+box(17,20,68,55,15,ivory,3.5)+
     box(24,31,55,32,11,ink)+eyes(53,45,26,'#8df5d2')+
     path('M49 53q4 5 9 0','#9ef5c8',0)+
@@ -95,7 +95,7 @@
   const cast = {
     'terminal-agents-just-got-scary-good':[robot,red,()=>satchel(gold)],
     'devcontainers':[container,blue,()=>satchel(red)],
-    'building-a-new-feature-entirely-on-my-phone-with-codex':[phone,violet,()=>glint(9,28,gold)+glint(17,15,red)],
+    'building-a-new-feature-entirely-on-my-phone-with-codex':[phone,violet,(()=>group('',glint(9,28,gold)+glint(17,15,red),'twinkle'))],
     'fluent-python-notes-part-3':[()=>python(green,3),green,()=>box(5,80,23,23,3,red,2.5)],
     'modern-python-packaging-with-uv':[parcel,gold,()=>satchel(blue)],
     'fluent-python-notes-part-2':[()=>python('#80bbec',2),blue,()=>satchel(gold)],
@@ -213,7 +213,7 @@
       path('M-1800 263h5040M-1800 308h5040','none',3)+
       '<path d="M-1800 276h5040" stroke="#fff9e4" stroke-dasharray="22 24"/>'+
       dot(1115,148,78,'#ffcc64')+dot(1115,148,68,'#ffda81')+
-      cloud(622,110,.74)+cloud(1112,127,.95)+cloud(1330,79,1.22)+cloud(-94,120,1.08)+
+      cloud(669,110,.59)+cloud(1112,127,.95)+cloud(1330,79,1.22)+cloud(-94,120,1.08)+
       cloud(720,168,1.55)+cloud(1065,176,.65)+cloud(56,204,.85)+
       group('',path('M-30 249L48 222L74 230L125 214L198 244L329 239L436 250L625 243L695 217L723 223L791 194L895 221L937 210L1037 226L1187 204L1230 212L1399 165L1500 205V276H-30Z','#8ac7bf',0)+
         path('M-10 239L98 229L180 247L680 253L853 225L977 239L1055 219L1100 227L1198 214L1265 229L1370 197L1490 240V272H-10Z','#509c99',0))+
@@ -228,7 +228,7 @@
       path('M0 262h1440v50H0Z','#a9c4be',0)+path('M0 263h1440M0 308h1440','none',3)+
       box(0,269,1440,16,0,'#648288',0)+repeat(33,i=>box(i*46,275,22,3,0,ivory,0))+
       path('M0 301H905Q956 301 995 285L983 285Q949 298 902 298H0Z',gold,0)+
-      group('translate(72 240)',box(0,0,86,35,4,ink)+box(4,4,39,27,2,gold,0)+
+      group('translate(102 240)',box(0,0,86,35,4,ink)+box(4,4,39,27,2,gold,0)+
         '<text x="9" y="24" font-size="18" font-family="monospace" stroke="none" font-weight="900">A1</text>'+
         path('M55 17h22l-8-8 3-3 12 11-12 11-3-3 8-7H55Z',ivory,0))+
       group('translate(0 272) scale(.78)',tug())+

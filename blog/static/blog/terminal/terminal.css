@@ -41,9 +41,10 @@ nav a:hover,footer a:hover,.reading-list a:hover span:first-of-type {text-decora
 .profile-banner {
   position:relative;
   isolation:isolate;
-  background:linear-gradient(to bottom,var(--sky),#d4f1ed 77%,#92c6be 77%,#92c6be 84%,#a9c4be 84%);
+  background:linear-gradient(var(--sky),#d4f1ed 85%);
   border-bottom:3px solid var(--ink);
-  height:312px;
+  min-height:312px;
+  padding-bottom:108px;
   overflow:hidden;
 }
 .panorama {position:absolute;inset:0;z-index:-1;overflow:hidden}
@@ -55,14 +56,14 @@ nav a:hover,footer a:hover,.reading-list a:hover span:first-of-type {text-decora
 nav {height:62px;gap:clamp(14px,2.5vw,36px);font-weight:bold;font-size:15px}
 .wordmark {margin-right:auto;gap:8px;font-size:22px;letter-spacing:-.06em;font-style:italic}
 .wordmark:hover {text-decoration:none}
-.intro {margin-top:19px;width:min(53%,570px)}
+.intro {margin-top:12px;width:min(53%,605px)}
 h1 {
   font-size:clamp(44px,5.15vw,72px);letter-spacing:-.068em;
   font-style:italic;
   text-shadow:0 3px 0 #fff6d7;
   margin-left:-.035em;
 }
-.intro p {font-weight:500;font-size:clamp(16px,1.3vw,18px);line-height:1.43;margin-top:9px;max-width:530px;text-wrap:pretty}
+.intro p {font-weight:500;font-size:clamp(16px,1.3vw,18px);line-height:1.43;margin-top:9px;max-width:595px;text-wrap:pretty}
 .stand {background:#fff9e9;border-bottom:2.5px solid var(--ink)}
 .stand .wrap {display:flex;align-items:center;gap:clamp(18px,4vw,65px);padding:13px 0}
 .kiosk {width:clamp(155px,17vw,211px);flex-shrink:0;align-self:flex-start}
@@ -141,7 +142,7 @@ body:not(.queue) .passenger,body:not(.queue) .open,body:not(.queue) .tracks {dis
   border-radius:40%;
 }
 .reverse .passenger {margin-inline:calc(var(--avatar) * -.17) 0}
-.passenger svg {width:100%;overflow:visible}
+.passenger svg {width:100%;overflow:visible;pointer-events:none}
 .reverse .passenger svg {transform:scaleX(-1)}
 .queue .placard {
   background:var(--paper);
@@ -162,6 +163,7 @@ body:not(.queue) .passenger,body:not(.queue) .open,body:not(.queue) .tracks {dis
 .queue .raised .placard {background:#fff4c7;transform:translateY(-8px)}
 .queue .placard:hover h3 {text-decoration:underline;text-underline-offset:3px}
 .queue .post-list {overflow-anchor:none}
+.queue .post-list-title {text-wrap:balance}
 .open {display:block;font-weight:800;font-size:15px;margin-top:10px}
 .raised .paw {transform:translateY(-8px)}
 .raised .head {transform:rotate(-6deg) translateY(-4px)}
@@ -206,7 +208,7 @@ footer .wrap {justify-content:space-between;flex-wrap:wrap;gap:14px;font-size:14
   :root {--cols:2;--gap:36px}
   .wrap {width:92%}
   .panorama svg {width:1280px;left:48%}
-  .profile-banner {height:277px}
+  .profile-banner {min-height:277px;padding-bottom:90px}
   .intro {margin-top:5px;width:min(505px,56%)}
   .intro p {max-width:425px}
   .stand .wrap {gap:24px}
@@ -229,13 +231,13 @@ footer .wrap {justify-content:space-between;flex-wrap:wrap;gap:14px;font-size:14
 @media (max-width:759px) {
   :root {--cols:1;--avatar:104px;--rail:21px}
   .wrap {width:91%}
-  .profile-banner {height:345px}
+  .profile-banner {min-height:345px;padding-bottom:176px}
   nav {height:56px;gap:16px;font-size:14px}
   .wordmark svg {width:61px}
   .intro {width:100%;margin-top:7px}
   .intro p {max-width:505px;margin-top:7px;font-size:16px}
   .panorama svg {width:920px;left:calc(50% - 128px)}
-  .profile-banner {background:linear-gradient(var(--sky),#d4f1ed 80%)}
+
   .kiosk {width:112px}
   .stand .wrap {gap:18px;padding:18px 0}
   .reading-list a {grid-template-columns:minmax(0,1fr) auto;gap:3px;padding:9px 0}
@@ -259,7 +261,7 @@ footer .wrap {justify-content:space-between;flex-wrap:wrap;gap:14px;font-size:14
   h1 {font-size:clamp(35px,10.6vw,48px)}
   .intro {margin-top:4px}
   .intro p {line-height:1.36;max-width:407px}
-  .profile-banner {height:auto;padding-bottom:135px}
+  .profile-banner {min-height:0;padding-bottom:139px}
   .panorama svg {width:718px;left:calc(50% - 144px)}
   .stand .wrap {display:block;position:relative;padding:9px 0}
   .papers h2 {min-height:61px;display:flex;align-items:center;margin:0 0 5px 98px}
@@ -299,8 +301,8 @@ footer .wrap {justify-content:space-between;flex-wrap:wrap;gap:14px;font-size:14
 body:not(.paused) .blink {animation:blink 4.3s var(--delay,-1s) infinite}
 body:not(.paused) .clerk {animation:peek 7s infinite}
 body:not(.paused) .plane {animation:cruise 9s ease-in-out infinite}
-.tug {transform:translateX(610px)}
-body:not(.paused) .tug {animation:tug 38s -17s linear infinite}
+.tug {transform:translateX(825px)}
+body:not(.paused) .tug {animation:tug 36s -20s linear infinite}
 body:not(.paused) .post-list-item:not(.raised) .body {animation:breathe 2.6s var(--delay) ease-in-out infinite}
 body:not(.paused) .post-list-item:not(.raised) .head {animation:look 8s var(--delay) ease-in-out infinite}
 body:not(.paused) .belt:after {animation:ride 4s linear infinite}
@@ -345,3 +347,10 @@ body:not(.queue) .lounge {display:none}
   .belt i {right:-12px}
   .belt.reverse i {left:-12px}
 }
+
+@keyframes glitter {0%,55%,100% {opacity:1} 70% {opacity:.2}}
+@keyframes beacon {0%,80%,100% {fill:var(--red)} 90% {fill:#fffab8}}
+@keyframes swing {0%,72%,100% {rotate:0deg} 82% {rotate:9deg} 91% {rotate:-3deg}}
+body:not(.paused) .twinkle {animation:glitter 3s ease-in-out infinite}
+body:not(.paused) .beacon ellipse {animation:beacon 3s ease-in-out infinite}
+body:not(.paused) .bag {transform-origin:top;animation:swing 6s var(--delay) ease-in-out infinite}

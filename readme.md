@@ -177,3 +177,24 @@ uv run pre-commit install
 ```
 
 The `validate-blog-tags` hook will prevent commits that introduce unsupported tags.
+
+## Airport homepage
+
+The homepage template in `blog/templates/blog/blog_layout.html` renders the
+complete index as ordinary links. The assets in `blog/static/blog/terminal/`
+enhance that index in the browser. They ship with the existing static build.
+
+- Tag a roundup `reading` to put it at the newsstand. Use a unique title such
+  as `Reading · Dec 18, 2026`, a dated filename and a short description.
+  The fourth issue enables the archive disclosure.
+- Other posts join the queue automatically. For a custom traveler, add the
+  Markdown filename without its extension to `cast` in `art.js`. Each entry
+  supplies the illustration, shirt color and luggage. Reuse the 110 × 128
+  coordinate system, with the hand near (93, 89) and feet on the line at y=121.
+  Unassigned travelers are cats.
+- Edit the palette, type, avatar size, and breakpoints in `terminal.css`.
+  `terminal.js` reads the CSS column count to alternate direction. The signs
+  remain ordinary article links in chronological order.
+- Run `npm run test:static` after building. The airport tests cover small
+  screens and split windows, touch interaction, filters, list mode,
+  reduced motion and the no-script fallback.
