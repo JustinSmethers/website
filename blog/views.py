@@ -3,13 +3,21 @@ from .models import BlogPost
 
 
 def blog_home(request):
-    posts = list(BlogPost.objects.all().order_by('-date_posted'))
+    posts = []
+    reading = []
+    for post in BlogPost.objects.order_by('-date_posted', 'post_name'):
+        if 'reading' in post.tags:
+            reading.append(post)
+        else:
+            posts.append(post)
+
     all_tags = sorted({tag for post in posts for tag in post.tags})
     return render(
         request,
         'blog/blog_layout.html',
         {
             'posts': posts,
+            'reading': reading,
             'all_tags': all_tags,
         },
     )

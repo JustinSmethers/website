@@ -3,7 +3,7 @@ import { test, expect } from '@playwright/test';
 test('published post pages and local images are available', async ({ page, request }) => {
   test.setTimeout(90_000);
   await page.goto('/');
-  const postLinks = await page.locator('.post-list-item > a').evaluateAll(links =>
+  const postLinks = await page.locator('.post-list-item > a, .reading-list a').evaluateAll(links =>
     links.map(link => (link as HTMLAnchorElement).href),
   );
   expect(postLinks.length).toBeGreaterThan(0);
@@ -116,7 +116,7 @@ test('static sitemap lists the homepage, author page, posts, and profile images'
   const origin = 'https://justinsmethers.com';
 
   await page.goto('/');
-  const postPaths = await page.locator('.post-list-item > a').evaluateAll(links =>
+  const postPaths = await page.locator('.post-list-item > a, .reading-list a').evaluateAll(links =>
     links.map(link => new URL((link as HTMLAnchorElement).href).pathname),
   );
 
@@ -133,4 +133,28 @@ test('static sitemap lists the homepage, author page, posts, and profile images'
   expect(imageLocations).toEqual(['headshot', 'portrait'].map(name =>
     `${origin}/static/blog/images/justin-smethers-${name}.jpg`,
   ));
+});
+
+test('weekly reading stays separate from filtered writing on mobile', async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 812 });
+  await page.goto('/');
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(375);
+  const reading = page.getByRole('region', { name: 'What I’m reading' });
+  const issues = reading.getByRole('link');
+  const count = await issues.count();
+  expect(count).toBeGreaterThan(0);
+  expect(count).toBeLessThanOrEqual(3);
+  await page.getByRole('button', { name: 'NOTES' }).click();
+  await expect(issues).toHaveCount(count);
+  await expect(page.locator('.post-list [data-tags~="reading"]')).toHaveCount(0);
+  const archive = reading.locator('summary');
+  if (await archive.count()) {
+    await archive.click();
+    expect(await issues.count()).toBeGreaterThan(3);
+    await archive.click();
+    await expect(issues).toHaveCount(3);
+  }
+  await issues.first().click();
+  await expect(page.locator('.reading-issue .post-content a').first()).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(375);
 });

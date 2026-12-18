@@ -24,18 +24,41 @@
                 </div>
             </div>
         </section>
-        <div class="posts">
-            {% if all_tags %}
-            <div class="tag-filter" aria-label="Filter posts by tag">
-                <p class="tag-filter__label">Filter by tag</p>
-                <div class="tag-filter__buttons" role="group" aria-label="Available tags">
+        {% if reading %}
+        <section class="reading" aria-labelledby="reading-title">
+            <h2 class="index-heading" id="reading-title">
+                <svg aria-hidden="true" width="24" height="22" viewBox="0 0 24 22" fill="none" stroke-width="4">
+                    <path stroke="#93c5fd" d="M3 3v17"/>
+                    <path stroke="#c4b5fd" d="M9 1v19"/>
+                    <path stroke="#6ee7b7" d="M14 5l6 15"/>
+                </svg>
+                What I’m reading
+            </h2>
+            {% include "blog/reading_list.html" with issues=reading|slice:":3" only %}
+            {% if reading|length > 3 %}
+            <details class="reading-archive">
+                <summary>
+                    <span class="show-more">Show all {{ reading|length }} weeks</span>
+                    <span class="show-less">Show fewer weeks</span>
+                </summary>
+                {% include "blog/reading_list.html" with issues=reading|slice:"3:" only %}
+            </details>
+            {% endif %}
+        </section>
+        {% endif %}
+        {% if posts %}
+        <section class="posts" aria-labelledby="writing-title">
+            <div class="writing-heading">
+                <h2 class="index-heading" id="writing-title">Writing</h2>
+                {% if all_tags %}
+                <div class="tag-filter__buttons" role="group" aria-label="Filter writing by tag">
                     <button class="tag tag--filter tag--active" data-filter-tag="all" aria-pressed="true">All</button>
                     {% for tag in all_tags %}
                     <button class="tag tag--{{ tag }}" data-filter-tag="{{ tag }}" aria-pressed="false">{{ tag|upper }}</button>
                     {% endfor %}
                 </div>
+                {% endif %}
             </div>
-            {% endif %}
             <ul class="post-list">
                 {% for post in posts %}
                 <li class="post-list-item" data-tags="{{ post.tags|join:',' }}">
@@ -43,7 +66,7 @@
                         <div class="post-list-row">
                             <span class="post-date">{{ post.date_posted|date:"M d, Y" }}</span>
                             <div class="post-main-line">
-                                <h2 class="post-list-title">{{ post.title }}</h2>
+                                <h3 class="post-list-title">{{ post.title }}</h3>
                                 {% if post.description %}
                                 <p class="post-list-blurb">{{ post.description }}</p>
                                 {% endif %}
@@ -62,7 +85,8 @@
                 </li>
                 {% endfor %}
             </ul>
-        </div>
+        </section>
+        {% endif %}
     </div>
 </div>
 <script>

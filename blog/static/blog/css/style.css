@@ -31,7 +31,7 @@ header {
 
 .footer {
     position: relative; /* Or remove the position property altogether */
-    width: 95%;
+    width: calc(100% - 40px);
     background-color: #222;
     font-size: 14px;
     color: #777;
@@ -396,43 +396,6 @@ main {
         height: 100%;
         text-decoration: none; /* removes the underline from links */
     color: inherit; /* ensures the link inherits the color from its parent */
-}
-
-.tag-filter {
-    width: 100%;
-    background-color: #1f2937;
-    border: 1px solid #2f2f2f;
-    border-radius: 12px;
-    padding: 12px 16px;
-    box-sizing: border-box;
-    display: flex;
-    flex-direction: column;
-    gap: 10px;
-}
-
-.tag-filter__label {
-    margin: 0;
-    color: #d1d5db;
-    font-weight: 700;
-    font-size: 14px;
-    letter-spacing: 0.03em;
-    text-transform: uppercase;
-}
-
-.tag-filter__buttons {
-    display: flex;
-    align-items: center;
-    flex-wrap: wrap;
-    gap: 10px;
-}
-
-.tag--filter {
-    background-color: #4b5563;
-}
-
-.tag--active {
-    box-shadow: 0 0 0 2px #93c5fd;
-    transform: translateY(-1px);
 }
 
     .post-card:hover {
@@ -1761,5 +1724,159 @@ h6 {
 
     .author-portrait {
         max-width: 320px;
+    }
+}
+
+.tag-filter__buttons {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+.tag--filter {
+    background-color: #4b5563;
+}
+
+.tag--active {
+    box-shadow: 0 0 0 2px #93c5fd;
+    transform: translateY(-1px);
+}
+
+.index-heading,
+.writing-heading {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.index-heading {
+    margin: 0;
+    font-size: 21px;
+    font-weight: 700;
+    color: #f8fafc;
+}
+
+.writing-heading {
+    width: 100%;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    padding: 6px 0 12px;
+    border-bottom: 1px solid #414753;
+}
+
+.content-area .posts {
+    gap: 4px;
+}
+
+.reading-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+
+.reading > .reading-list {
+    margin-top: 10px;
+    border-top: 1px solid #414753;
+}
+
+.reading-list a {
+    display: grid;
+    grid-template-columns: 160px minmax(0, 1fr) auto;
+    align-items: baseline;
+    gap: 2px 16px;
+    padding: 12px 0;
+    border-bottom: 1px solid #414753;
+    color: #e5e7eb;
+    text-decoration: none;
+    line-height: 1.45;
+}
+
+.reading-list time {
+    color: #cbd5e1;
+    font-size: 14px;
+    font-variant-numeric: tabular-nums;
+}
+
+.reading-list a:hover,
+.reading-list a:focus-visible,
+.reading-list [aria-hidden],
+.reading-archive summary,
+.reading-issue a {
+    color: #93c5fd;
+}
+
+.reading-archive summary {
+    padding: 10px 0;
+    cursor: pointer;
+}
+
+.reading-archive:not([open]) .show-less,
+.reading-archive[open] .show-more {
+    display: none;
+}
+
+.reading-issue {
+    max-width: 44rem;
+    width: 100%;
+    margin: 1rem auto;
+    color: #cbd5e1;
+}
+
+.reading-issue .back-button {
+    position: static;
+    margin: 0 0 24px;
+    padding: 0;
+    background: transparent;
+    outline: revert;
+}
+
+.reading-issue .post-title {
+    margin: 0 0 6px;
+    font-size: clamp(26px, 4vw, 40px);
+    line-height: 1.2;
+}
+
+.reading-issue .post-content {
+    width: 100%;
+    margin: 24px 0 0;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: #e5e7eb;
+    font-size: 18px;
+    line-height: 1.7;
+    overflow-wrap: anywhere;
+}
+
+.reading-issue .post-content > :is(ul, ol) {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.reading-issue .post-content li {
+    border-top: 1px solid #414753;
+    padding: 20px 0;
+    margin: 0;
+}
+
+.reading-issue .post-content a {
+    color: #93c5fd;
+    text-underline-offset: 3px;
+}
+
+@media (max-width: 767.98px) {
+    .centered-content {
+        padding-inline: 0;
+        width: 100%;
+    }
+
+    .reading-list a {
+        grid-template-columns: minmax(0, 1fr) auto;
+    }
+
+    .reading-list time {
+        grid-column: 1 / -1;
     }
 }

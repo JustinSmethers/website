@@ -1,8 +1,8 @@
 ---
-title: What I'm reading this week
-description: Four links on analytics agents, agent harnesses, Dogbase, and running a candlepin bowling alley with AI.
+title: Reading · Dec 11, 2026
+description: Analytics agents, harnesses, Dogbase, and a candlepin bowling alley run with AI
 tags:
-  - notes
+  - reading
 date: 2026-12-11
 ---
 

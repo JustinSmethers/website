@@ -5,7 +5,7 @@ from __future__ import annotations
 from typing import Iterable, List, Sequence, Tuple
 
 # Tags shown on the site must be part of this controlled vocabulary.
-ALLOWED_TAGS: Sequence[str] = ("post", "wip", "talk", "notes")
+ALLOWED_TAGS: Sequence[str] = ("post", "wip", "talk", "notes", "reading")
 
 
 def normalize_and_validate_tags(

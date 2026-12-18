@@ -1,0 +1,11 @@
+<ul class="reading-list">
+    {% for issue in issues %}
+    <li>
+        <a href="{% url 'blog:blog_detail' issue.post_name %}">
+            <time datetime="{{ issue.date_posted|date:'Y-m-d' }}">{{ issue.date_posted|date:"M j, Y" }}</time>
+            <span>{{ issue.description|default:issue.title }}</span>
+            <span aria-hidden="true">→</span>
+        </a>
+    </li>
+    {% endfor %}
+</ul>
