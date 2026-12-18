@@ -15,7 +15,7 @@ test('airport signs fit on phones, split windows, tablets and desktops', async (
       const rects: DOMRect[] = [];
       const sky = document.querySelector('.panorama svg')!.getBoundingClientRect();
       const bio = document.querySelector('.intro p')!.getBoundingClientRect();
-      const clearance = width < 760 ? sky.height * 0.84 : sky.height * 0.31;
+      const clearance = innerWidth < 760 ? sky.height * 0.84 : sky.height * 0.31;
       if (sky.bottom - bio.bottom < clearance) errors.push('bio touches scenery');
       if (document.documentElement.scrollWidth > innerWidth) errors.push('page overflow');
       document.querySelectorAll<HTMLElement>('.post-list-title, .reading-list a, .intro p').forEach(el => {
