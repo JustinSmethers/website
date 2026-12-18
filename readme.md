@@ -178,7 +178,7 @@ uv run pre-commit install
 
 The `validate-blog-tags` hook will prevent commits that introduce unsupported tags.
 
-## Airport homepage
+## Factory homepage
 
 The homepage template in `blog/templates/blog/blog_layout.html` renders the
 complete index as ordinary links. The assets in `blog/static/blog/terminal/`
@@ -195,6 +195,11 @@ enhance that index in the browser. They ship with the existing static build.
 - Edit the palette, type, avatar size, and breakpoints in `terminal.css`.
   `terminal.js` reads the CSS column count to alternate direction. The signs
   remain ordinary article links in chronological order.
-- Run `npm run test:static` after building. The airport tests cover small
+- Run `npm run test:static` after building. The homepage tests cover small
   screens and split windows, touch interaction, filters, list mode,
   reduced motion and the no-script fallback.
+- To add a recording, tag the article `talk` and make the first YouTube link
+  the video for that talk. The build collects the first standard watch or
+  short YouTube URL per talk, newest first, and removes duplicates. The
+  browser loads the YouTube player when a visitor selects the cover.
+  Local files and pages without JavaScript link to YouTube directly.

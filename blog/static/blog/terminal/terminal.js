@@ -47,6 +47,58 @@
   };
   reduced.addEventListener('change', e => setPause(e.matches || getSetting('paused') === 'true'));
 
+  function setupRecordings() {
+    const strip = $('#films');
+    if (!strip) return;
+    const controls = $('.film-controls');
+    const [previous,next] = controls.querySelectorAll('button');
+    const cards = [...strip.querySelectorAll('.film')];
+    const update = () => {
+      const max = strip.scrollWidth - strip.clientWidth;
+      controls.hidden = max < 2;
+      previous.disabled = strip.scrollLeft < 2;
+      next.disabled = strip.scrollLeft >= max-2;
+    };
+    function move(direction) {
+      const step = cards[1].offsetLeft - cards[0].offsetLeft;
+      strip.scrollBy({left:direction * step, behavior:paused?'instant':'smooth'});
+    }
+    if (cards.length > 1) {
+      previous.onclick = () => move(-1);
+      next.onclick = () => move(1);
+      strip.addEventListener('scroll',update,{passive:true});
+      new ResizeObserver(update).observe(strip);
+      update();
+    }
+
+    // Downloads and sandboxed previews can lack an HTTP referrer. Use the
+    // direct watch link there, and for visitors who disable JavaScript.
+    if (!['http:', 'https:'].includes(location.protocol) || window.origin === 'null') return;
+    cards.forEach(card => {
+      const link = card.querySelector('.play-talk');
+      link.addEventListener('click', e => {
+        if (e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
+        e.preventDefault();
+        const old = strip.querySelector('iframe');
+        if (old) {
+          old.parentElement.querySelector('.play-talk').hidden = false;
+          old.remove();
+        }
+        const frame = document.createElement('iframe');
+        frame.title = card.querySelector('h3').textContent;
+        frame.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen';
+        frame.allowFullscreen = true;
+        frame.referrerPolicy = 'strict-origin-when-cross-origin';
+        frame.src = `https://www.youtube-nocookie.com/embed/${card.dataset.video}?autoplay=1&playsinline=1`;
+        link.hidden = true;
+        link.after(frame);
+        card.scrollIntoView({block:'nearest',inline:'nearest',behavior:paused?'instant':'smooth'});
+        frame.focus({preventScroll:true});
+      });
+    });
+  }
+  setupRecordings();
+
   // The placard is a normal link. The character is a separate touch / keyboard toggle.
   function lower() {
     clearTimeout(hoverTimer);
@@ -126,9 +178,6 @@
       const belt = document.createElement('div');
       belt.className = i%2 ? 'belt reverse' : 'belt';
       belt.style.top = y + 'px';
-      const arrow = document.createElement('b');
-      arrow.textContent = i%2 ? '‹‹‹' : '›››';
-      belt.append(arrow);
       if (i < positions.length-1) {
         const turn = document.createElement('i');
         turn.style.height = positions[i+1]-y+'px';
@@ -160,7 +209,7 @@
   // Exit copies cannot steal focus, block a click, or change document width.
   function leave(item,rect,index) {
     if (rect.bottom < 0 || rect.top > innerHeight) return;
-    const left = rect.left < innerWidth/2;
+    const left = item.classList.contains('reverse');
     const ghost = item.querySelector('button').cloneNode(true);
     ghost.classList.add('ghost','walking');
     ghost.setAttribute('aria-hidden','true');
@@ -170,7 +219,7 @@
     body.append(ghost);
     const distance = left ? -rect.right-15 : innerWidth-rect.left+15;
     walk(ghost,[{transform:'translate(0,0)'},{transform:'translate(0,10px)',offset:.12},
-      {transform:`translate(${distance}px,10px)`}],540+Math.abs(distance)*.5,index*32,()=>ghost.remove());
+      {transform:`translate(${distance}px,10px)`}],480+Math.abs(distance)*.44,index*32,()=>ghost.remove());
   }
   function filter(tag) {
     lower();

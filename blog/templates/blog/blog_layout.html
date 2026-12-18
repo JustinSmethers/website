@@ -19,10 +19,10 @@
     <div class="wrap">
         <nav aria-label="Main">
             <a class="wordmark" href="{% url 'home' %}" aria-label="Justin Smethers">
-                <svg aria-hidden="true" viewBox="0 0 92 34" width="79" height="30">
-                    <path fill="currentColor" d="M0 3h30l6 6H6zm9 9h23l3 6H15zm10 9h15l6 6H25zM92 3H62l-6 6h30zm-9 9H60l-3 6h20zm-10 9H58l-6 6h15z"/>
-                    <circle cx="46" cy="16" r="14.5" fill="#fb643d" stroke="currentColor" stroke-width="2.8"/>
-                    <path fill="#fff8de" d="m36 17 19-10-9 19-2-8z"/>
+                <svg aria-hidden="true" viewBox="0 0 56 42" width="50" height="38" stroke="currentColor" stroke-width="3" stroke-linejoin="round">
+                    <path fill="#fff9e4" d="M3 38V16h8V4h7v16l15-9v10l19-10v27Z"/>
+                    <path fill="#ff6743" d="M9 3h11v5H9zm-5 23h47v12H4z"/>
+                    <path d="M12 32h6m7 0h6m7 0h6"/>
                 </svg>
                 <span>JSM</span>
             </a>
@@ -76,7 +76,7 @@
                 {% endfor %}
             </div>
         </div>
-        <p class="hint">Tap a traveler to preview. Select a sign to read.</p>
+        <p class="hint">Follow the arrows. Tap a character to preview, or a sign to read.</p>
         <div class="concourse">
             <div class="tracks" aria-hidden="true"></div>
             <div class="lounge" aria-hidden="true" hidden></div>
@@ -100,6 +100,37 @@
             </ol>
         </div>
         <p class="sr" role="status"></p>
+    </section>
+    {% endif %}
+    {% if talks %}
+    <section class="screening" aria-labelledby="talks-heading">
+        <div class="wrap">
+            <div class="film-heading">
+                <h2 id="talks-heading">Recorded talks</h2>
+                <div class="film-controls" hidden>
+                    <button type="button" aria-label="Previous talk" aria-controls="films">←</button>
+                    <button type="button" aria-label="Next talk" aria-controls="films">→</button>
+                </div>
+            </div>
+            <ul id="films" tabindex="0" aria-label="Talk recordings">
+                {% for talk in talks %}
+                <li class="film" data-video="{{ talk.video_id }}">
+                    <div class="screen">
+                        <a href="https://www.youtube.com/watch?v={{ talk.video_id }}" class="play-talk"
+                           target="_blank" rel="noopener" aria-label="Play {{ talk.post.title }}">
+                            <span class="film-cover" data-slug="{{ talk.post.post_name }}" aria-hidden="true"></span>
+                            <span class="play-icon" aria-hidden="true"></span>
+                        </a>
+                    </div>
+                    <h3>{{ talk.post.title }}</h3>
+                    <div class="film-links">
+                        <a href="{% url 'blog:blog_detail' talk.post.post_name %}">Talk notes</a>
+                        <a href="https://www.youtube.com/watch?v={{ talk.video_id }}" target="_blank" rel="noopener">YouTube ↗</a>
+                    </div>
+                </li>
+                {% endfor %}
+            </ul>
+        </div>
     </section>
     {% endif %}
 </main>

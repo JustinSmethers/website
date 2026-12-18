@@ -118,3 +118,22 @@ class ReadingListTests(TestCase):
         self.assertContains(response, 'data-filter-tag="notes"')
         self.assertNotContains(response, 'data-filter-tag="reading"')
         self.assertEqual([post.post_name for post in response.context["posts"]], ["notes"])
+
+
+class RecordedTalkTests(TestCase):
+    def test_only_unique_recordings_from_talks_are_in_the_strip(self):
+        for name, tag, link in [
+            ("post", "post", "https://youtu.be/otherVideo1"),
+            ("bad", "talk", "https://example.com/watch?v=abcdefGh_12"),
+            ("none", "talk", "https://youtu.be/too-short"),
+            ("short", "talk", "https://youtu.be/abcdefGh_12?t=1"),
+            ("full", "talk", "https://www.youtube.com/watch?v=abcdefGh_12"),
+        ]:
+            BlogPost.objects.create(
+                post_name=name, title=name, tags=[tag],
+                content=f'<a href="{link}">Watch</a>',
+            )
+        response = self.client.get("/")
+        self.assertContains(response, 'data-video="abcdefGh_12"', count=1)
+        self.assertContains(response, 'class="film"', count=1)
+        self.assertContains(response, 'class="post-list-item"', count=5)

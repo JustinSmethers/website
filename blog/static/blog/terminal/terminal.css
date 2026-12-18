@@ -7,7 +7,7 @@
   --gap:30px;
   --avatar:108px;
   --cols:3;
-  --rail:24px;
+  --rail:26px;
   --type:ui-rounded,"Avenir Next","Trebuchet MS",Arial,sans-serif;
   --mono:"SFMono-Regular",Consolas,"Liberation Mono",monospace;
 }
@@ -176,24 +176,23 @@ body:not(.queue) .passenger,body:not(.queue) .open,body:not(.queue) .tracks {dis
   box-shadow:0 4px 0 #31434028;
   border:2px solid var(--ink);
   border-radius:20px;
-  background:#87aaa8;
+  background:var(--ink);
 }
 .belt:before {
-  content:"";position:absolute;inset:3px 4px;
-  background:repeating-linear-gradient(115deg,#44626a 0 5px,#36525c 5px 10px);
-  border-radius:10px;border:1.5px solid var(--ink);
+  content:"";position:absolute;inset:0 18px;
+  background: #324c59 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='124' height='22' viewBox='0 0 124 22'%3E%3Cg fill='none' stroke-linecap='round'%3E%3Cpath d='M12 8h36M31 14h23' stroke='%2382aaa8' stroke-width='2'/%3E%3Cpath d='M63 5l6 6-6 6m13-12 6 6-6 6m13-12 6 6-6 6' stroke='%23ffda68' stroke-width='4'/%3E%3C/g%3E%3C/svg%3E") 0 50%/124px 22px repeat-x;
 }
+.belt.reverse:before {transform:scaleX(-1)}
 .belt:after {
-  position:absolute;content:"";inset:0 2px;
-  background:radial-gradient(circle, var(--ink) 0 2px,#ffda7b 2px 5px,var(--ink) 5px 7px, transparent 7px) 0 50%/38px 100% repeat-x;
+  content:"";position:absolute;inset:0;
+  --wheel:radial-gradient(circle,var(--ink) 2px,#b2d4c8 2.5px 6px,transparent 6.5px);
+  background:var(--wheel) left center/18px 18px no-repeat,var(--wheel) right center/18px 18px no-repeat;
 }
-.belt b {
-  position:absolute;z-index:1;bottom:-2px;right:0;
-  font:900 17px/20px var(--mono);
-  border-radius:20px;background:var(--ink);color:#ffcf64;
-  padding:2px 10px 2px 12px;letter-spacing:-.14em;
+.belt i:after {
+  content:"↓";position:absolute;top:50%;right:-11px;transform:translateY(-50%);
+  width:20px;height:25px;text-align:center;line-height:21px;font:900 19px/22px Arial,sans-serif;
+  background:var(--ink);color:#ffda68;border-radius:14px;
 }
-.belt.reverse b {left:0;right:auto;padding:2px 12px 2px 10px}
 footer {border-top:2px solid var(--ink);background:var(--paper)}
 footer .wrap {justify-content:space-between;flex-wrap:wrap;gap:14px;font-size:14px;font-weight:bold;padding:24px 0}
 .local-time {text-transform:uppercase}
@@ -229,11 +228,11 @@ footer .wrap {justify-content:space-between;flex-wrap:wrap;gap:14px;font-size:14
   .reading-list time {font-size:12px}
 }
 @media (max-width:759px) {
-  :root {--cols:1;--avatar:104px;--rail:21px}
+  :root {--cols:1;--avatar:104px;--rail:24px}
   .wrap {width:91%}
   .profile-banner {min-height:345px;padding-bottom:176px}
   nav {height:56px;gap:16px;font-size:14px}
-  .wordmark svg {width:61px}
+  .wordmark svg {width:44px}
   .intro {width:100%;margin-top:7px}
   .intro p {max-width:505px;margin-top:7px;font-size:16px}
   .panorama svg {width:920px;left:calc(50% - 128px)}
@@ -250,14 +249,13 @@ footer .wrap {justify-content:space-between;flex-wrap:wrap;gap:14px;font-size:14
   .queue .post-list-item {min-height:136px}
   .queue .placard {padding:12px 14px}
   .post-list-title {font-size:19px}
-  .belt b {line-height:17px}
   .local-time {display:none}
 }
 @media (max-width:550px) {
   :root {--avatar:88px}
   nav {font-size:13px;gap:12px}
   .wordmark {font-size:0;gap:0}
-  .wordmark svg {width:52px}
+  .wordmark svg {width:40px}
   h1 {font-size:clamp(35px,10.6vw,48px)}
   .intro {margin-top:4px}
   .intro p {line-height:1.36;max-width:407px}
@@ -294,23 +292,23 @@ footer .wrap {justify-content:space-between;flex-wrap:wrap;gap:14px;font-size:14
 @keyframes breathe {50% {transform:translateY(-2.8px) rotate(1.1deg)}}
 @keyframes look {0%,70%,100% {transform:rotate(0)} 78%,90% {transform:rotate(6deg)}}
 @keyframes step {0%,100% {transform:rotate(-32deg)} 50% {transform:rotate(32deg) translateY(-3px)}}
-@keyframes cruise {0%,100% {transform:translate(0,0)} 50% {transform:translate(14px,-7px)}}
-@keyframes tug {from {transform:translateX(-230px)} to {transform:translateX(1870px)}}
+@keyframes steam {50% {translate:7px -4px;opacity:.68}}
+@keyframes rotate-cog {to {transform:rotate(360deg)}}
+@keyframes deliver {to {transform:translateX(1032px)}}
+body:not(.paused) .steam {animation:steam 4s ease-in-out infinite}
+body:not(.paused) .cog {animation:rotate-cog 16s linear infinite}
+body:not(.paused) .parcels {animation:deliver 26s linear infinite}
 @keyframes peek {0%,60%,100% {translate:0 0} 70%,90% {translate:0 -5px}}
-@keyframes ride {to {background-position:38px 0}}
+@keyframes ride {to {background-position:124px 50%}}
 body:not(.paused) .blink {animation:blink 4.3s var(--delay,-1s) infinite}
 body:not(.paused) .clerk {animation:peek 7s infinite}
-body:not(.paused) .plane {animation:cruise 9s ease-in-out infinite}
-.tug {transform:translateX(825px)}
-body:not(.paused) .tug {animation:tug 36s -20s linear infinite}
 body:not(.paused) .post-list-item:not(.raised) .body {animation:breathe 2.6s var(--delay) ease-in-out infinite}
 body:not(.paused) .post-list-item:not(.raised) .head {animation:look 8s var(--delay) ease-in-out infinite}
-body:not(.paused) .belt:after {animation:ride 4s linear infinite}
-body:not(.paused) .belt.reverse:after {animation-direction:reverse}
+body:not(.paused) .belt:before {animation:ride 3.3s linear infinite}
 .walking .foot {animation:step .28s ease-in-out infinite}
 .walking .foot + .foot {animation-delay:-.14s}
 .queue .ghost {display:block;position:fixed;z-index:9;pointer-events:none;margin:0}
-.paused *, .paused *::after {animation:none!important;transition:none!important}
+.paused *, .paused *::before, .paused *::after {animation:none!important;transition:none!important}
 @media print {
   nav,.panorama,.actions,.filters,.passenger,.kiosk,.tracks,.open,footer {display:none!important}
   body,.profile-banner,main {background:white}
@@ -338,14 +336,14 @@ body:not(.queue) .lounge {display:none}
 .belt.reverse i {right:auto;left:-21px;transform:scaleX(-1)}
 .tracks {isolation:isolate}
 @media (max-width:920px) {
-  .wake {display:none}
   .belt i {right:-16px}
   .belt.reverse i {left:-16px}
 }
 @media (max-width:759px) {
   .queue .hint {margin:10px 0 4px}
-  .belt i {right:-12px}
-  .belt.reverse i {left:-12px}
+  .belt i {right:-10px}
+  .belt.reverse i {left:-10px}
+  .belt i:after {width:16px;right:-8px;font-size:16px}
 }
 
 @keyframes glitter {0%,55%,100% {opacity:1} 70% {opacity:.2}}
@@ -354,3 +352,51 @@ body:not(.queue) .lounge {display:none}
 body:not(.paused) .twinkle {animation:glitter 3s ease-in-out infinite}
 body:not(.paused) .beacon ellipse {animation:beacon 3s ease-in-out infinite}
 body:not(.paused) .bag {transform-origin:top;animation:swing 6s var(--delay) ease-in-out infinite}
+
+/* The filmstrip has its own scroll area, independent of writing filters. */
+.screening {background:#c6e4dd;border-top:2px solid var(--ink);padding:26px 0 24px}
+.film-heading,.film-controls,.film-links {display:flex;align-items:center;gap:10px}
+.film-heading {justify-content:space-between;margin-bottom:10px}
+.film-controls button {
+  border-radius:50%;border:2px solid var(--ink);background:var(--paper);
+  font:bold 23px/1 var(--mono);width:42px;height:42px;
+}
+.film-controls button:disabled {opacity:.4;cursor:default}
+.film-controls button:enabled:hover,.play-talk:hover .play-icon {background:gold}
+#films {
+  display:flex;gap:20px;
+  padding:8px 4px 15px;
+  overflow-x:auto;overscroll-behavior-inline:contain;scroll-snap-type:x mandatory;
+  scrollbar-color:#37636a #b2d4cc;scroll-padding-inline:4px;
+}
+.film {flex:0 0 39%;scroll-snap-align:start;min-width:0}
+.screen {
+  aspect-ratio:16/9;min-height:206px;
+  border:3px solid var(--ink);border-radius:12px;background:var(--ink);
+  position:relative;overflow:hidden;box-shadow:0 3px var(--ink);
+}
+.screen iframe,.play-talk,.film-cover {width:100%;height:100%;position:absolute;inset:0;display:block;border:none}
+.play-talk:focus-visible {outline:4px solid #ffda68;outline-offset:-6px}
+.film-cover svg {width:100%;height:100%;background:var(--ink)}
+.play-icon {
+  display:grid;place-items:center;
+  position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);
+  width:72px;height:54px;background:var(--red);border:3px solid var(--ink);border-radius:15px;
+  box-shadow:0 3px var(--ink);
+}
+.play-icon:after {content:"";border-left:22px solid var(--ink);border-top:13px solid transparent;border-bottom:13px solid transparent;margin-left:5px}
+.film h3 {font-size:clamp(18px,1.65vw,22px);margin-top:16px;line-height:1.24;letter-spacing:-.025em}
+.film-links {gap:21px;margin-top:6px;font-size:15px}
+.film-links a {padding:6px 0;font-weight:600}
+@media (max-width:1080px) {.film {flex-basis:48%}}
+@media (max-width:850px) {.film {flex-basis:65%}}
+@media (max-width:625px) {
+  .film {flex-basis:89%}
+  .screening {padding:18px 0}
+  .film-controls {gap:5px}
+  .film-controls button {width:39px;height:39px}
+  .film-heading h2 {font-size:22px}
+  #films {gap:14px}
+  .play-icon {width:56px;height:42px}
+  .play-icon:after {border-width:10px 0 10px 17px}
+}

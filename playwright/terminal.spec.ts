@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 
-test('airport signs fit on phones, split windows, tablets and desktops', async ({ page }) => {
+test('conveyor signs fit on phones, split windows, tablets and desktops', async ({ page }) => {
   await page.emulateMedia({reducedMotion: 'reduce'});
   await page.goto('/');
   await expect(page.locator('body')).toHaveClass(/queue/);
@@ -89,4 +89,45 @@ test('the static writing and newsstand links work without scripts', async ({ bro
   await expect(page.locator('.reading-list a').first()).toBeVisible();
   await expect(page.locator('.filters')).toBeHidden();
   await page.close();
+});
+
+test('the belts alternate direction and retain their arrows while paused', async ({page}) => {
+  await page.goto('/');
+  const belt = page.locator('.belt');
+  const style = () => belt.evaluateAll(nodes => nodes.map(el => {
+    const css = getComputedStyle(el, '::before');
+    return [css.animationName, css.transform, css.backgroundImage.includes('svg')];
+  }));
+  const rows = await style();
+  expect(rows[0]).toEqual(['ride', 'none', true]);
+  expect(rows[1][1]).toContain('matrix(-1');
+  await page.getByRole('button',{name:'Pause animation'}).click();
+  expect((await style())[0]).toEqual(['none', 'none', true]);
+});
+
+test('recordings scroll independently, using one player only after a click', async ({page}) => {
+  await page.route('https://www.youtube-nocookie.com/**', route =>
+    route.fulfill({status:200,contentType:'text/html',body:'<title>Embedded player</title>'}));
+  await page.setViewportSize({width:390,height:844});
+  await page.emulateMedia({reducedMotion:'reduce'});
+  await page.goto('/');
+  const strip = page.locator('#films');
+  const films = strip.locator('.film');
+  const frame = strip.locator('iframe');
+  await expect(frame).toHaveCount(0);
+  expect(await films.count()).toBeGreaterThanOrEqual(3);
+  await page.locator('[data-filter-tag="notes"]').click();
+  await expect(films.first()).toBeVisible();
+  await page.getByRole('button',{name:'Next talk'}).click();
+  await expect.poll(() => strip.evaluate(el=>el.scrollLeft)).toBeGreaterThan(200);
+  await page.getByRole('button',{name:'Previous talk'}).click();
+  await expect.poll(() => strip.evaluate(el=>el.scrollLeft)).toBeLessThan(2);
+  for (const card of await films.all()) {
+    const id = await card.getAttribute('data-video');
+    await expect(card.locator('.play-talk')).toHaveAttribute('href','https://www.youtube.com/watch?v='+id);
+    await card.locator('.play-talk').click();
+    await expect(frame).toHaveCount(1);
+    await expect(frame).toHaveAttribute('src','https://www.youtube-nocookie.com/embed/'+id+'?autoplay=1&playsinline=1');
+    await expect(card.locator('iframe')).toBeVisible();
+  }
 });
