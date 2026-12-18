@@ -202,4 +202,7 @@ enhance that index in the browser. They ship with the existing static build.
   the video for that talk. The build collects the first standard watch or
   short YouTube URL per talk, newest first, and removes duplicates. The
   browser loads the YouTube player when a visitor selects the cover.
+  Use a frame from the recording as the article thumbnail. To give a video
+  a separate still, save it in `blog/static/blog/terminal/stills/<video-id>.jpg`.
+  Without either image, the player preview uses the YouTube thumbnail.
   Local files and pages without JavaScript link to YouTube directly.

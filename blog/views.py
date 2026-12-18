@@ -1,5 +1,7 @@
 import re
 
+from django.contrib.staticfiles import finders
+from django.templatetags.static import static
 from django.shortcuts import render, get_object_or_404
 from .models import BlogPost
 
@@ -19,7 +21,13 @@ def recorded_talks(posts):
         match = YOUTUBE_LINK.search(post.content)
         if match and match[1] not in seen:
             seen.add(match[1])
-            yield {"post": post, "video_id": match[1]}
+            still = f"blog/terminal/stills/{match[1]}.jpg"
+            poster = static(still) if finders.find(still) else post.thumbnail
+            yield {
+                "post": post,
+                "video_id": match[1],
+                "poster": poster or f"https://i.ytimg.com/vi/{match[1]}/hqdefault.jpg",
+            }
 
 
 def blog_home(request):

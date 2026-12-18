@@ -131,6 +131,9 @@ test('recordings scroll independently, using one player only after a click', asy
   for (const card of await films.all()) {
     const id = await card.getAttribute('data-video');
     await expect(card.locator('.play-talk')).toHaveAttribute('href','https://www.youtube.com/watch?v='+id);
+    const still = card.locator('img.film-cover');
+    await still.scrollIntoViewIfNeeded();
+    await expect.poll(() => still.evaluate((img:HTMLImageElement)=>img.naturalWidth)).toBeGreaterThanOrEqual(480);
     await card.locator('.play-talk').click();
     await expect(frame).toHaveCount(1);
     await expect(frame).toHaveAttribute('src','https://www.youtube-nocookie.com/embed/'+id+'?autoplay=1&playsinline=1');

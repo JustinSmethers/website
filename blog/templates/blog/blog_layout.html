@@ -118,7 +118,8 @@
                     <div class="screen">
                         <a href="https://www.youtube.com/watch?v={{ talk.video_id }}" class="play-talk"
                            target="_blank" rel="noopener" aria-label="Play {{ talk.post.title }}">
-                            <span class="film-cover" data-slug="{{ talk.post.post_name }}" aria-hidden="true"></span>
+                            <img class="film-cover" src="{{ talk.poster }}" alt="" loading="lazy"
+                                 decoding="async" referrerpolicy="no-referrer">
                             <span class="play-icon" aria-hidden="true"></span>
                         </a>
                     </div>

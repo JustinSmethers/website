@@ -380,16 +380,22 @@ body:not(.paused) .bag {transform-origin:top;animation:swing 6s var(--delay) eas
   border:3px solid var(--ink);border-radius:12px;background:var(--ink);
   position:relative;overflow:hidden;box-shadow:0 3px var(--ink);
 }
-.screen iframe,.play-talk,.film-cover {width:100%;height:100%;position:absolute;inset:0;display:block;border:none}
+.screen iframe,.play-talk {width:100%;height:100%;position:absolute;inset:0;display:block;border:none}
 .play-talk:focus-visible {outline:4px solid #ffda68;outline-offset:-6px}
-.film-cover svg {width:100%;height:100%;background:var(--ink)}
+.play-talk {background:#000}
+.film-cover {
+  position:absolute;top:50%;left:0;transform:translateY(-50%);width:100%;
+  aspect-ratio:16/9;object-fit:cover;display:block;
+}
+/* Keep the controls at the bottom of the original title screenshots out of frame. */
+.film-cover[src$="/thumbnail.png"] {object-position:50% 14%}
 .play-icon {
   display:grid;place-items:center;
-  position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);
-  width:72px;height:54px;background:var(--red);border:3px solid var(--ink);border-radius:15px;
+  position:absolute;top:10px;right:10px;
+  width:54px;height:40px;background:var(--red);border:3px solid var(--ink);border-radius:15px;
   box-shadow:0 3px var(--ink);
 }
-.play-icon:after {content:"";border-left:22px solid var(--ink);border-top:13px solid transparent;border-bottom:13px solid transparent;margin-left:5px}
+.play-icon:after {content:"";border-left:17px solid var(--ink);border-top:10px solid transparent;border-bottom:10px solid transparent;margin-left:4px}
 .film h3 {font-size:clamp(18px,1.65vw,22px);margin-top:16px;line-height:1.24;letter-spacing:-.025em}
 .film-links {gap:21px;margin-top:6px;font-size:15px}
 .film-links a {padding:6px 0;font-weight:600}
@@ -402,6 +408,5 @@ body:not(.paused) .bag {transform-origin:top;animation:swing 6s var(--delay) eas
   .film-controls button {width:39px;height:39px}
   .film-heading h2 {font-size:22px}
   #films {gap:14px}
-  .play-icon {width:56px;height:42px}
-  .play-icon:after {border-width:10px 0 10px 17px}
+  .play-icon {width:45px;height:34px;top:6px;right:6px;border-radius:11px}
 }

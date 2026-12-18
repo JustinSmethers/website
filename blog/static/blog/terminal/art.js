@@ -246,20 +246,6 @@
   put('.panorama', panorama);
   put('.kiosk', stand);
   put('.lounge', lounge);
-  document.querySelectorAll('.film-cover').forEach((cover,i) => {
-    const colors = ['#ffb890','#a6ded6','#bfc4ef'];
-    const character = traveler(cover.dataset.slug);
-    cover.innerHTML = svg('0 0 400 225',
-      box(0,0,400,225,0,colors[i % colors.length],0)+
-      dot(299,118,83,'#fff3c6')+cloud(19,46,.9)+cloud(148,23,.45)+
-      path('M0 150L88 128L168 160L238 110L395 162L400 215H0Z','#182d391c',0)+
-      group('translate(19 88) scale(.62)',cog(56,71,1.8,ivory)+cog(138,121,1.2,gold))+
-      box(0,177,400,25,0,'#375867')+
-      repeat(12,j=>dot(10+j*35,189,7,'#98bcb2',2.4)+dot(10+j*35,189,2))+
-      group('translate(245 26) scale(1.24)',character)+
-      box(0,0,400,16,0,ink,0)+box(0,206,400,19,0,ink,0)+
-      repeat(19,j=>box(6+j*21,4,11,7,1,ivory,0)+box(6+j*21,211,11,7,1,ivory,0)),3);
-  });
   document.querySelectorAll('.post-list-item').forEach((post,i) => {
     const puppet = post.querySelector('.passenger');
     puppet.innerHTML = svg('0 0 110 128',traveler(post.dataset.slug));
