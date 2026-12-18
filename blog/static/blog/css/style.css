@@ -31,7 +31,7 @@ header {
 
 .footer {
     position: relative; /* Or remove the position property altogether */
-    width: 95%;
+    width: calc(100% - 40px);
     background-color: #222;
     font-size: 14px;
     color: #777;

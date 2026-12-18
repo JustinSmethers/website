@@ -138,6 +138,7 @@ test('static sitemap lists the homepage, author page, posts, and profile images'
 test('weekly reading stays separate from filtered writing on mobile', async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 812 });
   await page.goto('/');
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(375);
   const reading = page.getByRole('region', { name: 'What I’m reading' });
   const issues = reading.getByRole('link');
   const count = await issues.count();
