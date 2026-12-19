@@ -183,7 +183,7 @@
   }
   function reservoir() {
     // A water tower with the silhouette of a database cylinder.
-    return group('translate(1149 127)',
+    return group('translate(1326 127)',
       path('M12 58L3 156M69 58l9 98M11 87l66 51M72 87L6 138','none',5)+
       box(-4,77,89,7,2,gold,2.5)+
       repeat(3,i=>group(`translate(0 ${i*20})`,
@@ -199,28 +199,53 @@
       path('M42 162L73 145V162Z','#86c9c6',2.5)+
       path('M-4 174L84 125V134L-4 183Z',red)+
       box(12,187,59,32,2,'#396273',2.6)+
-      repeat(4,j=>box(15+14*j,190,11,26,0,j===1?'#a8e4de':'#78b1bb',0))+
-      path('M13 202h57M17 228h14M9 235h11M57 247h17','none',2.4)));
+      box(15,190,53,7,0,'#a8e4de',0)+
+      box(15,198,13,18,0,'#a8e4de',0)+
+      path('M28 190v26m13-26v26m13-26v26M15 197h53m-53 9h53','none',1.6)+
+      box(42,198,12,8,0,gold,0)+
+      path('M17 228h14M9 235h11M57 247h17','none',2.4)));
     return chimney(935,110)+chimney(983,90)+
-      path('M831 251V195Q831 182 845 182H898M1101 241h156v-30h79','none',16)+
-      '<path d="M831 251V195Q831 182 845 182H898M1101 241h156v-30h79" fill="none" stroke="#ffa543" stroke-width="10"/>'+
+      path('M831 251V195Q831 182 845 182H898','none',16)+
+      '<path d="M831 251V195Q831 182 845 182H898" fill="none" stroke="#ffa543" stroke-width="10"/>'+
       box(811,213,89,59,3,'#7dbead')+box(819,207,81,8,1,ivory)+
       repeat(3,i=>box(822+i*18,225,12,22,1,ink,1))+
       group('translate(870 0)',panels)+box(861,258,264,13,2,'#c97242')+
       box(946,161,94,108,4,ivory)+box(939,155,108,10,2,'#ff9261')+
       dot(993,195,28,ink,2)+cog(993,195,.76,gold)+
       box(962,228,62,43,3,ink)+repeat(3,i=>box(965,231+6*i,56,4,0,'#537582',0))+
-      path('M1128 265v-58m-14 0h29m-29 11h29m-29 11h29m-29 11h29','none',2.4)+
-      box(1251,229,123,42,2,'#ffb36e')+box(1246,222,130,9,2,red)+
-      repeat(5,i=>box(1261+i*20,241,14,19,1,'#648c95',2.2));
+      warehouse();
+  }
+  function warehouse() {
+    // A little dispatch desk: the brain sends work to two task cards.
+    const task = (x,y,color) => group(`translate(${x} ${y})`,
+      box(0,0,22,26,3,ivory,2.2)+box(4,4,14,5,1,color,0)+
+      path('M5 14h12m-12 6h8','none',1.8));
+    const brain = group('translate(1140 159)',
+      path('M27 8C18 -2 6 6 8 16C-4 19 -2 34 7 37C5 49 19 54 28 46C37 55 51 48 49 38C60 33 58 20 49 16C51 4 36 -1 28 8Z',pink,2.8)+
+      path('M28 9v14m0 18v5M10 17q12-4 12 7M7 37q4-8 13-4M47 17q-11-3-12 7m14 14q-5-9-13-5','none',2.2)+
+      face(28,29,18));
+    return box(1128,226,176,48,2,'#ffcf87')+
+      path('M1119 226L1216 193L1313 226Z',red)+
+      path('M1137 233h157','none',2)+
+      repeat(3,i=>box(1138+i*56,240,45,34,2,'#396273',2.5)+
+        path(`M${1143+i*56} 246h35m-35 7h35m-35 7h35`,'none',1.6))+
+      box(1197,239,38,35,2,ink,2)+
+      path('M1151 163v-13h-18m55 13v-13h18','none',2.4)+
+      task(1111,133,green)+task(1206,133,gold)+
+      dot(1181,147,3,ivory,1.8)+dot(1189,135,5,ivory,1.8)+
+      group('',brain,'clerk')+
+      box(1145,209,48,12,4,ivory,2.5)+dot(1156,215,2,green)+
+      path('M1170 215h14','none',2);
   }
   function parcels() {
     return group('',repeat(29,i=>group(`translate(${i*172-2092} 0)`,
-      box(0,242,45,34,2,['#ffc564','#92d3cf','#f99161'][i%3],2.6)+
-      path('M17 243h11v11l-5-3-6 3Z',ivory,1.6)+
-      (i%3===1 ? path('M16 259l-5 4 5 4m13-8 5 4-5 4m-5-9-4 10','none',2.4) :
-        box(6,260,16,10,0,ivory,0)+path('M9 263v4m3-4v4m3-4v4m4-4v4','none',1.4))+
-      (i%2===0 ? box(53,254,26,22,2,'#eb9565',2.4)+box(63,255,6,10,0,ivory,0) : '')
+      box(0,233,66,43,3,['#ffc564','#92d3cf','#f99161'][i%3],2.6)+
+      path('M25 234h13v10l-6-3-7 3Z',ivory,1.6)+
+      box(6,248,54,22,2,ivory,1.6)+
+      (i%3===2 ?
+        path('M7 255h52m-52 7h52m-39-13v20m13-20v20m13-20v20','none',1.5)+
+        box(34,256,12,5,0,green,0) :
+        `<text x="33" y="265" font-family="monospace" text-anchor="middle" font-weight="bold" font-size="18" fill="${ink}" stroke="none">${i%3===0?'CSV':'JSON'}</text>`)
     )), 'parcels');
   }
   function panorama() {
@@ -233,7 +258,9 @@
       repeat(47,i=>box((i*137)%1470-19,242+(i*13)%22,31+i%13,32,0,'#427e7c',0))+
       path('M772 135q8-6 14 1 5-9 12-7m464-37q8-6 14 1 5-9 12-7m13 22q5-4 9 1 3-7 8-5','none',2.5)+
       reservoir()+mill()+
-      box(-1800,268,5040,50,0,'#aad3ae',0)+parcels()+
+      box(-1800,274,5040,44,0,'#aad3ae',0)+
+      '<defs><clipPath id="delivery-lane"><path d="M-3000 220H1128V277H-3000Z"/></clipPath></defs>'+
+      `<g clip-path="url(#delivery-lane)">${parcels()}</g>`+
       box(-1800,277,5040,24,0,'#365460',2.8)+
       repeat(78,i=>dot(i*42-840,289,8,'#86b6b2',2.2)+dot(i*42-840,289,3,ink))+
       box(-1800,300,5040,12,0,'#7baba4',2.5)+
