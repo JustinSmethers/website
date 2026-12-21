@@ -75,7 +75,7 @@ h1 {
   align-items:baseline;min-height:42px;padding:10px 0;border-top:1px dashed #9e9f8c;
   font-size:16px;font-weight:500;line-height:1.35;
 }
-.reading-list time,.meta,.local-time {
+.reading-list time,.meta {
   font: bold 13px/1.35 var(--mono);letter-spacing:.01em;
 }
 .reading-list time {color:#854125;text-transform:uppercase}
@@ -195,8 +195,6 @@ body:not(.queue) .passenger,body:not(.queue) .open,body:not(.queue) .tracks {dis
 }
 footer {border-top:2px solid var(--ink);background:var(--paper)}
 footer .wrap {justify-content:space-between;flex-wrap:wrap;gap:14px;font-size:14px;font-weight:bold;padding:24px 0}
-.local-time {text-transform:uppercase}
-.local-time:before {content:"";display:inline-block;background:#4e9477;width:8px;height:8px;border-radius:50%;margin-right:8px}
 
 @media (min-width:1580px) {
   :root {--cols:4}
@@ -249,7 +247,7 @@ footer .wrap {justify-content:space-between;flex-wrap:wrap;gap:14px;font-size:14
   .queue .post-list-item {min-height:136px}
   .queue .placard {padding:12px 14px}
   .post-list-title {font-size:19px}
-  .local-time {display:none}
+
 }
 @media (max-width:550px) {
   :root {--avatar:88px}
