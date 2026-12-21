@@ -8,12 +8,6 @@
   const motion = $('#motion');
   const view = $('#view');
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
-  const clock = new Intl.DateTimeFormat('en-US', {
-    hour:'numeric', minute:'2-digit', timeZone:'America/Detroit'
-  });
-  const tick = () => { $('.local-time time').textContent = clock.format(new Date()); };
-  tick();
-  setInterval(tick, 30000);
   if (!items.length) return;
 
   let raised = null;

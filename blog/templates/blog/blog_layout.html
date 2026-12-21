@@ -26,13 +26,20 @@
                 </svg>
                 <span>JSM</span>
             </a>
-            <a href="{% url 'about' %}" class="about" aria-label="About me">
-                <img src="{% static 'blog/images/justin-smethers-headshot.jpg' %}" alt="Justin Smethers profile" width="30" height="30">
-                About me</a>
+            <a href="{% url 'about' %}">About me</a>
             <a href="https://github.com/JustinSmethers">GitHub <span aria-hidden="true">↗</span></a>
             <a href="https://www.linkedin.com/in/justinsmethers/">LinkedIn <span aria-hidden="true">↗</span></a>
         </nav>
         <div class="intro">
+            <a class="portrait" href="{% url 'about' %}" aria-label="About Justin Smethers">
+                <img src="{% static 'blog/images/justin-smethers-headshot.jpg' %}" alt="Justin Smethers profile"
+                     width="460" height="460" fetchpriority="high">
+                <svg viewBox="0 0 168 168" aria-hidden="true" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round">
+                    <path fill="#ffcf50" d="M147 5Q149 19 160 21Q149 23 147 37Q145 23 134 21Q145 19 147 5Z"/>
+                    <path fill="#fffae8" d="M163 37Q164 44 170 45Q164 46 163 53Q162 46 156 45Q162 44 163 37Z"/>
+                    <path fill="#ff6743" d="M12 115Q14 125 21 126Q14 127 12 137Q10 127 3 126Q10 125 12 115Z"/>
+                </svg>
+            </a>
             <h1>Justin Smethers</h1>
             <p>I’m a senior analytics engineer at Brooklyn Data. I write about analytics engineering, Python, and how I use AI tools to build software.</p>
         </div>
@@ -138,7 +145,6 @@
 <footer>
     <div class="wrap">
         <span>© {% now "Y" %} Justin Smethers</span>
-        <span class="local-time">Ann Arbor, MI <time></time></span>
         <a href="#top">Back to top ↑</a>
     </div>
 </footer>

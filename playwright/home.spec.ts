@@ -9,6 +9,10 @@ test('homepage identifies Justin and displays his blog', async ({ page }) => {
   await expect(page.getByAltText('Justin Smethers profile')).toBeVisible();
   await expect(page.locator('.post-list-item > a').first()).toBeVisible();
   await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', 'https://justinsmethers.com/');
+  const footer = page.getByRole('contentinfo');
+  await expect(footer).toContainText('Justin Smethers');
+  await expect(footer).not.toContainText('Ann Arbor');
+  await expect(footer.locator('time')).toHaveCount(0);
   const profile = JSON.parse(await page.locator('script[type="application/ld+json"]').innerText());
   expect(profile['@type']).toBe('ProfilePage');
   expect(profile.mainEntity).toMatchObject({

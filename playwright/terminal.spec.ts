@@ -4,7 +4,7 @@ test('conveyor signs fit on phones, split windows, tablets and desktops', async 
   await page.emulateMedia({reducedMotion: 'reduce'});
   await page.goto('/');
   await expect(page.locator('body')).toHaveClass(/queue/);
-  for (const width of [320, 375, 390, 430, 540, 640, 720, 768, 820, 912, 1024, 1180, 1280, 1440, 1600, 1920]) {
+  for (const width of [320, 375, 390, 430, 540, 550, 551, 640, 720, 759, 760, 768, 820, 912, 979, 980, 1024, 1179, 1180, 1280, 1440, 1600, 1920]) {
     await page.setViewportSize({ width, height: 900 });
     await expect.poll(() => page.locator('.belt').count()).toBe(
       Math.ceil(await page.locator('.post-list-item').count() / (width < 760 ? 1 : width < 1180 ? 2 : width < 1580 ? 3 : 4))
@@ -15,10 +15,18 @@ test('conveyor signs fit on phones, split windows, tablets and desktops', async 
       const rects: DOMRect[] = [];
       const sky = document.querySelector('.panorama svg')!.getBoundingClientRect();
       const bio = document.querySelector('.intro p')!.getBoundingClientRect();
+      const portrait = document.querySelector('.intro img')!.getBoundingClientRect();
+      if (portrait.width < (innerWidth < 980 ? 74 : 108) ||
+          Math.abs(portrait.width - portrait.height) > 1 ||
+          portrait.top < document.querySelector('nav')!.getBoundingClientRect().bottom ||
+          sky.bottom - portrait.bottom < sky.height * .27) {
+        errors.push('portrait size or position');
+      }
+      rects.push(portrait);
       const clearance = innerWidth < 760 ? sky.height * 0.84 : sky.height * 0.31;
       if (sky.bottom - bio.bottom < clearance) errors.push('bio touches scenery');
       if (document.documentElement.scrollWidth > innerWidth) errors.push('page overflow');
-      document.querySelectorAll<HTMLElement>('.post-list-title, .reading-list a, .intro p').forEach(el => {
+      document.querySelectorAll<HTMLElement>('.post-list-title, .reading-list a, .intro h1, .intro p').forEach(el => {
         const b = el.getBoundingClientRect();
         if (!b.width || !b.height) return;
         if (el.scrollWidth > el.clientWidth + 1 || b.left < 0 || b.right > innerWidth ||

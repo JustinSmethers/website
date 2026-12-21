@@ -55,7 +55,10 @@ test('static export preserves legacy redirects and returns 404 for unpublished p
 test('blog listing loads', async ({ page }) => {
   await page.goto('/');
 
-  await expect(page.getByRole('link', { name: 'Justin Smethers' })).toBeVisible();
+  await expect(page.getByRole('link', { name: 'Justin Smethers', exact: true })).toBeVisible();
+  const portrait = page.getByRole('link', { name: 'About Justin Smethers', exact: true });
+  await expect(portrait).toBeVisible();
+  await expect(portrait).toHaveAttribute('href', '/about/');
   await expect(page.locator('.profile-banner')).toBeVisible();
   await expect(page.getByAltText('Justin Smethers profile')).toBeVisible();
 
