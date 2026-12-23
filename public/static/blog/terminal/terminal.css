@@ -167,13 +167,26 @@ body:not(.queue) .passenger,body:not(.queue) .open,body:not(.queue) .tracks {dis
   position:relative;z-index:2;
   margin-bottom:calc(var(--avatar) * .445);
   padding:12px 14px 14px;
-  transition:transform .16s,background .15s;
+  transition:transform .42s ease,background-color .32s ease;
 }
 .queue .placard:before {
   content:"";position:absolute;left:10px;right:10px;bottom:-18px;height:18px;
 }
-.queue .description {display:none}
-.queue .raised .description {display:block}
+@media screen {
+  .queue .description {
+    display:grid;grid-template-rows:0fr;
+    opacity:0;visibility:hidden;
+    /* Let the next hover start before this row contracts. */
+    transition:grid-template-rows .42s ease-in-out .14s,opacity .32s ease .1s,visibility .56s;
+  }
+  .queue .description-content {overflow:hidden}
+  .queue .raised .description {
+    grid-template-rows:1fr;
+    opacity:1;visibility:visible;
+    transition-delay:0s;
+    transition-timing-function:ease-out,ease,ease;
+  }
+}
 .queue .raised .placard {background:#fff4c7;transform:translateY(-8px)}
 .queue .placard:hover h3 {text-decoration:underline;text-underline-offset:3px}
 .queue .post-list {overflow-anchor:none}
