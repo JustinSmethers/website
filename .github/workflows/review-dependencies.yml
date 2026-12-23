@@ -1,0 +1,31 @@
+name: Review dependency update
+
+on:
+  workflow_run:
+    workflows: ["Build and deploy static blog"]
+    types: [completed]
+
+permissions: {}
+
+jobs:
+  review:
+    if: >-
+      github.event.workflow_run.event == 'pull_request' &&
+      github.event.workflow_run.head_repository.full_name == github.repository &&
+      startsWith(github.event.workflow_run.head_branch, 'dependabot/')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      actions: write
+      contents: write
+      pull-requests: write
+    steps:
+      # Never check out the candidate, use PR artifacts, or install packages here.
+      - name: Run only the policy from the trusted default branch commit
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh api "repos/$GITHUB_REPOSITORY/contents/.github/scripts/review.mjs?ref=$GITHUB_SHA" \
+            -H 'Accept: application/vnd.github.raw+json' > "$RUNNER_TEMP/review.mjs"
+          node "$RUNNER_TEMP/review.mjs"
