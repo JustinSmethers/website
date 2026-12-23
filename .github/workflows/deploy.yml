@@ -1,20 +1,9 @@
-name: Build and deploy static blog
-
-on:
-  pull_request:
-  push:
-    branches: [main]
-  workflow_dispatch:
-
+name: Verify migration baseline
+on: pull_request
 permissions:
   contents: read
-
-concurrency:
-  group: cloudflare-${{ github.ref }}
-  cancel-in-progress: true
-
 jobs:
-  build:
+  baseline:
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
@@ -23,33 +12,29 @@ jobs:
           python-version: '3.11'
       - uses: actions/setup-node@v4
         with:
-          node-version: '22'
-          cache: npm
-      - name: Install dependencies
+          node-version: '24'
+      - name: Resolve build tools for the Astro branch
         run: |
-          python -m pip install -r requirements.txt
-          npm ci
-      - name: Validate content and Django behavior
+          mkdir /tmp/tools
+          cp package*.json /tmp/tools
+          cd /tmp/tools
+          npm install -D --package-lock-only --ignore-scripts astro@latest @astrojs/check typescript@5 @types/node@24 yaml markdown-it markdown-it-footnote @types/markdown-it @types/markdown-it-footnote pixelmatch pngjs
+          cat package.json
+          gzip -c package-lock.json | base64 -w 2400 | sed 's/^/LOCK:/'
+      - run: pip install -r requirements.txt && npm ci
+      - run: python scripts/validate_tags.py && python manage.py test --settings=buzzz.build_settings && npm run build:static
+      - run: npx playwright install --with-deps chromium
+      - run: npm run test:static
+      - name: Capture Django
         run: |
-          python scripts/validate_tags.py
-          python manage.py test --settings=buzzz.build_settings
-      - name: Build public pages
-        run: npm run build:static
-      - name: Install browser
-        run: npx playwright install --with-deps chromium
-      - name: Verify static hosting
-        run: npm run test:static
-      - name: Save browser diagnostics
-        if: failure()
-        uses: actions/upload-artifact@v4
+          npm run preview:static &
+          curl --retry 30 --retry-connrefused --retry-delay 1 -sf http://127.0.0.1:8000/ >/dev/null
+          node verification/capture.mjs http://127.0.0.1:8000 before
+      - uses: actions/upload-artifact@v4
+        if: always()
         with:
-          name: playwright-results
+          name: django-baseline
           path: |
+            before/
             test-results/
-            playwright/.artifacts/
-      - name: Deploy to Cloudflare
-        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
-        run: npm run deploy:cloudflare
-        env:
-          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-          CLOUDFLARE_ACCOUNT_ID: '8717d50e8a82c20c82db14ae638fdfeb'
+            dist/
