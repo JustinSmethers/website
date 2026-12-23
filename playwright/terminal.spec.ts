@@ -60,6 +60,7 @@ test('signs, reduced motion and a stable alternative to the queue', async ({ pag
   const first = page.locator('.post-list-item').first();
   await first.locator('button').click();
   await expect(first.locator('.description')).toBeVisible();
+  await expect(first.locator('.description')).toHaveCSS('transition-duration', '0s');
   await page.keyboard.press('Escape');
   await expect(first.locator('.description')).toBeHidden();
   await page.getByRole('button', {name:'List view'}).click();
@@ -88,6 +89,29 @@ test('hovering either the character or the card previews the post', async ({ pag
     await expect(character).toHaveAttribute('aria-expanded', 'false');
   }
   await expect(description).toBeHidden();
+});
+
+test('moving between cards animates both previews without restarting the belt', async ({ page }) => {
+  await page.goto('/');
+  const cards = page.locator('.queue .placard');
+  const first = cards.first().locator('.description');
+  const second = cards.nth(1).locator('.description');
+  const belt = await page.locator('.belt').first().elementHandle();
+  await first.evaluate(el => {
+    el.addEventListener('transitionend', event => {
+      if (event instanceof TransitionEvent && event.propertyName === 'grid-template-rows')
+        el.setAttribute('data-finished-height', getComputedStyle(el).height);
+    });
+  });
+  await cards.first().hover();
+  await expect(first).toHaveAttribute('data-finished-height', /^[1-9]/);
+  await cards.nth(1).hover();
+  await expect(first).toHaveAttribute('data-finished-height', '0px');
+  await expect(first).toBeHidden();
+  await expect(second).toHaveCSS('opacity', '1');
+  expect(await belt.evaluate(el => el.isConnected)).toBe(true);
+  await page.keyboard.press('Escape');
+  await expect(second).toBeHidden();
 });
 
 test('touch preview leaves the title as a direct link', async ({ browser }) => {
