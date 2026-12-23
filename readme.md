@@ -1,6 +1,6 @@
 # Justin Smethers’ website
 
-Astro generates static HTML from the Markdown in `blog_posts/`. Cloudflare Workers Static Assets serves `dist/`. Only Node.js 24 LTS and npm are needed for development.
+Astro generates static HTML from the Markdown in `blog_posts/`. Cloudflare Workers Static Assets serves `dist/`. Only Node.js 26 LTS and npm are needed for development.
 
 ## Develop
 
