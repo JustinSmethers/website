@@ -136,6 +136,10 @@
     placard.addEventListener('focus', e => {
       if (e.target.matches(':focus-visible')) lift(item,true);
     });
+    placard.addEventListener('transitionend', e => {
+      if (e.propertyName === 'grid-template-rows' && raised === item && pinned)
+        placard.scrollIntoView({block:'nearest',inline:'nearest'});
+    });
     item.addEventListener('focusout', e => {
       if (raised === item && !item.contains(e.relatedTarget)) lower();
     });
@@ -147,8 +151,10 @@
 
   // Keep chronological DOM and tab order. Only the visual grid snakes back and forth.
   function layout() {
-    tracks.replaceChildren();
-    if (!queued) return;
+    if (!queued) {
+      tracks.replaceChildren();
+      return;
+    }
     const cols = Number(getComputedStyle(body).getPropertyValue('--cols'));
     const visible = items.filter(item => !item.hidden);
     const ends = [];
@@ -171,16 +177,19 @@
       extra.style.left = ends.length % 2 ? 'auto' : '0';
       extra.style.right = ends.length % 2 ? '0' : 'auto';
     }
+    // A preview resizes the row every frame. Keep the moving belts running.
+    if (tracks.childElementCount !== positions.length) {
+      tracks.replaceChildren(...positions.map((_,i) => {
+        const belt = document.createElement('div');
+        belt.className = i%2 ? 'belt reverse' : 'belt';
+        if (i < positions.length-1) belt.append(document.createElement('i'));
+        return belt;
+      }));
+    }
     positions.forEach((y,i) => {
-      const belt = document.createElement('div');
-      belt.className = i%2 ? 'belt reverse' : 'belt';
+      const belt = tracks.children[i];
       belt.style.top = y + 'px';
-      if (i < positions.length-1) {
-        const turn = document.createElement('i');
-        turn.style.height = positions[i+1]-y+'px';
-        belt.append(turn);
-      }
-      tracks.append(belt);
+      if (belt.firstChild) belt.firstChild.style.height = positions[i+1]-y+'px';
     });
   }
   function changeView(value) {
