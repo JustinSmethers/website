@@ -168,7 +168,7 @@ async function verifyPages(a, b) {
   } finally { await browser.close(); }
 }
 
-function imageDiff(file) {
+function imageDiff(file, retryable = false) {
   const [a, b] = ['before', 'after'].map(dir => PNG.sync.read(readFileSync(join(out, dir, file))));
   const width = Math.max(a.width, b.width), height = Math.max(a.height, b.height);
   const pad = img => {
@@ -182,6 +182,7 @@ function imageDiff(file) {
   writeFileSync(join(out, 'diff', file), PNG.sync.write(diff));
   report.screenshots[file] = changed;
   if (changed || a.height !== b.height || a.width !== b.width) {
+    if (retryable) return true;
     const rows = new Set();
     for (let i = 0; i < diff.data.length; i += 4) {
       if (diff.data[i] === 255 && diff.data[i + 1] === 0) rows.add(Math.floor(i / (4 * width)));
@@ -200,7 +201,17 @@ try {
   await capture(b.origin, join(out, 'after'), setupPage);
   const screenshots = readdirSync(join(out, 'before')).filter(name => name.endsWith('.png'));
   compare('Screenshot count', 60, screenshots.length);
-  for (const file of screenshots) imageDiff(file);
+  // Chromium occasionally rasterizes text differently between processes.
+  // Retry only identical exports and still require an exact pixel match.
+  const identical = a.files.size === b.files.size &&
+    [...a.files].every(([path, bytes]) => b.files.get(path)?.equals(bytes));
+  const retry = new Set(screenshots.filter(file => imageDiff(file, identical)));
+  if (retry.size) {
+    console.log('Recapturing identical exports once:', [...retry]);
+    await capture(a.origin, join(out, 'before'), setupPage, retry);
+    await capture(b.origin, join(out, 'after'), setupPage, retry);
+    for (const file of retry) imageDiff(file);
+  }
   console.log(`${screenshots.length} screenshot pairs, ${Object.values(report.screenshots).filter(Boolean).length} with pixel changes`);
 } finally {
   a.server.close();

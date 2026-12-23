@@ -65,3 +65,13 @@ Open a pull request. GitHub Actions runs validation, a static build and Chromium
 Only maintainers publishing an approved release need a Cloudflare login or the existing `CLOUDFLARE_API_TOKEN`. To publish manually from a clean checkout of approved main, run `npm ci`, `npm run check`, `npm test` and then `npm run deploy:cloudflare`. The deploy command uploads the tested dist directory. To create a review URL without moving traffic, use `npx wrangler versions upload` instead of the deploy command.
 
 For immediate rollback, select the last known good version of **justinsmethers-blog** under Workers & Pages → Deployments and roll back to it. Verify both domains, the homepage, articles, redirects and both view preferences. Revert the offending change through a PR before the next main deployment so the source matches the restored site.
+
+## Dependency maintenance
+
+Dependabot checks npm on Mondays and GitHub Actions on Tuesdays. Routine releases wait seven days. Enable security updates separately under the repository's security settings. The daily audit includes build tools.
+
+Dependency PRs and branches under `ops/` also run a full npm audit and compare the candidate to the exact main commit used for testing, including 60 screenshot pairs. Run the maintenance tests locally with `node --test .github/scripts/*.test.mjs`.
+
+After CI, the review workflow runs trusted code from main without checking out the PR. It squash-merges signed Dependabot patch and minor updates only. It checks the changed files, versions, successful steps, current base and head, then starts the production workflow explicitly. A draft PR or a `hold` label pauses merging. A blocked update gets a review comment. For a stale base, comment `@dependabot rebase` and wait for fresh checks. Review major updates, overrides and unusual lockfile changes manually.
+
+Automatic deployments check both domains before and after publishing. Repeated bad responses trigger rollback only if the newly published version is still live. Investigate failed or rolled-back runs and revert the source change before deploying again.
