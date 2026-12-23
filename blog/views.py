@@ -1,4 +1,5 @@
 import re
+from html import unescape
 
 from django.contrib.staticfiles import finders
 from django.templatetags.static import static
@@ -51,7 +52,20 @@ def blog_home(request):
         },
     )
 
+
 def blog_detail(request, post_name):
-    # Fetch the blog post by name or return a 404 if not found
     post = get_object_or_404(BlogPost, post_name=post_name)
-    return render(request, 'blog/blog_detail.html', {'post': post, 'content': post.content})
+    content = post.content
+    # Older posts repeat the title in Markdown, sometimes without a chapter range.
+    heading = re.match(r'\s*<h1(?: id="([^"]+)")?>([^<]+)</h1>', content)
+    title_id = "post-title"
+    if heading:
+        title = re.sub(r" \(chapters? [0-9-]+\)$", "", post.title, flags=re.I)
+        if unescape(heading[2]).casefold().removeprefix("the ") == title.casefold().removeprefix("the "):
+            title_id = heading[1] or title_id
+            content = content[heading.end():]
+    return render(request, "blog/blog_detail.html", {
+        "post": post,
+        "content": content,
+        "title_id": title_id,
+    })

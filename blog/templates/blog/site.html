@@ -1,0 +1,62 @@
+{% load static %}
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% block title %}{% endblock %}</title>
+    <link rel="canonical" href="https://justinsmethers.com{% block canonical_path %}{{ request.path }}{% endblock %}">
+    {% block page_metadata %}{% endblock %}
+    <script>
+        // Set the palette before the first paint, including on static exports.
+        try {
+            document.documentElement.classList.toggle('simple', localStorage.getItem('terminal.theme') === 'simple');
+        } catch { /* Storage is optional. */ }
+    </script>
+    <link rel="stylesheet" href="{% static 'blog/terminal/terminal.css' %}">
+    {% block page_assets %}{% endblock %}
+    <link rel="stylesheet" href="{% static 'blog/terminal/theme.css' %}">
+    <script defer src="{% static 'blog/terminal/theme.js' %}"></script>
+    <script defer src="{% static 'blog/terminal/art.js' %}"></script>
+    {% block scripts %}{% endblock %}
+</head>
+<body id="top"{% if post %} class="paused"{% endif %}>
+<a class="skip" href="#writing">Skip to writing</a>
+<header class="{% block banner_class %}article-banner{% endblock %}">
+    {% block scenery %}{% endblock %}
+    <div class="wrap">
+        <nav aria-label="Main">
+            <a class="wordmark" href="{% url 'home' %}" aria-label="Justin Smethers">
+                <svg aria-hidden="true" viewBox="0 0 56 42" width="50" height="38" stroke="currentColor" stroke-width="3" stroke-linejoin="round">
+                    <path fill="#fff9e4" d="M3 38V16h8V4h7v16l15-9v10l19-10v27Z"/>
+                    <path fill="#ff6743" d="M9 3h11v5H9zm-5 23h47v12H4z"/>
+                    <path d="M12 32h6m7 0h6m7 0h6"/>
+                </svg>
+                <span>JSM</span>
+            </a>
+            <a href="{% url 'about' %}">About me</a>
+            <a class="social" href="https://github.com/JustinSmethers" aria-label="GitHub">
+                <span>GitHub ↗</span><img alt="" src="{% static 'blog/github-logo-white.png' %}">
+            </a>
+            <a class="social" href="https://www.linkedin.com/in/justinsmethers/" aria-label="LinkedIn">
+                <span>LinkedIn ↗</span><img alt="" src="{% static 'blog/linkedin-logo-blue.png' %}">
+            </a>
+            <div class="theme" role="group" aria-label="Site style" hidden>
+                <button type="button" data-theme="factory" aria-pressed="true">Factory</button>
+                <button type="button" data-theme="simple" aria-pressed="false">Simple</button>
+            </div>
+        </nav>
+        {% block intro %}{% endblock %}
+    </div>
+</header>
+<main>
+    {% block content %}{% endblock %}
+</main>
+<footer>
+    <div class="wrap">
+        <span>© {% now "Y" %} Justin Smethers</span>
+        <a href="#top">Back to top ↑</a>
+    </div>
+</footer>
+</body>
+</html>

@@ -137,3 +137,31 @@ class RecordedTalkTests(TestCase):
         self.assertContains(response, 'data-video="abcdefGh_12"', count=1)
         self.assertContains(response, 'class="film"', count=1)
         self.assertContains(response, 'class="post-list-item"', count=5)
+
+
+class PostStyleTests(TestCase):
+    def test_home_and_post_share_the_style_switch(self):
+        BlogPost.objects.create(title="Test", post_name="test", content="<p>Hello</p>")
+        for path in ["/", "/blog/post/test/"]:
+            with self.subTest(path=path):
+                response = self.client.get(path)
+                self.assertTemplateUsed(response, "blog/site.html")
+                self.assertContains(response, 'data-theme="factory"', count=1)
+                self.assertContains(response, 'data-theme="simple"', count=1)
+
+    def test_repeated_markdown_title_keeps_its_anchor(self):
+        BlogPost.objects.create(
+            title="Fluent Python notes part 1 (chapters 1-6)",
+            post_name="notes",
+            content='<h1 id="notes">Fluent Python Notes Part 1</h1><p>Text</p>',
+        )
+        response = self.client.get("/blog/post/notes/")
+        self.assertContains(response, "<h1", count=1)
+        self.assertContains(response, 'id="notes"')
+        self.assertContains(response, "<p>Text</p>")
+
+    def test_distinct_markdown_heading_is_preserved(self):
+        BlogPost.objects.create(
+            title="Test", post_name="test", content="<h1>Background</h1>",
+        )
+        self.assertContains(self.client.get("/blog/post/test/"), "<h1>Background</h1>")

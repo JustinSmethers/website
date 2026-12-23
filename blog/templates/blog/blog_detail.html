@@ -1,52 +1,52 @@
-{% extends "base.html" %}
+{% extends "blog/site.html" %}
 {% load static %}
 
 {% block title %}{{ post.title }} | Justin Smethers{% endblock %}
-
 {% block page_metadata %}
-{% if post.description %}<meta name="description" content="{{ post.description }}">{% endif %}
+    {% if post.description %}<meta name="description" content="{{ post.description }}">{% endif %}
+{% endblock %}
+{% block page_assets %}
+    <link rel="stylesheet" href="{% static 'blog/css/pygments.css' %}">
+    <link rel="stylesheet" href="{% static 'blog/terminal/article.css' %}">
+{% endblock %}
+{% block scripts %}
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            document.querySelectorAll('.post-content a').forEach(link => {
+                if (!link.hash || link.pathname !== location.pathname) link.target = '_blank';
+            });
+        });
+    </script>
 {% endblock %}
 
 {% block content %}
-<link rel="stylesheet" href="{% static 'blog/css/style.css' %}" type="text/css">
-<link rel="stylesheet" href="{% static 'blog/css/pygments.css' %}" type="text/css">
-
-{% if "reading" in post.tags %}
-<article class="reading-issue">
-    <a href="{% url 'home' %}" class="back-button">← All writing</a>
-    <h1 class="post-title">{{ post.title }}</h1>
-    <p>By <a rel="author" href="{% url 'home' %}">Justin Smethers</a></p>
-    <div class="post-content">{{ post.content|safe }}</div>
-</article>
-{% else %}
-<div class="blog-post-wrapper">    
-    <div class="blog-post white-glow">
-        <a href="{% url 'home' %}" class="back-button">< Back</a>
-        <div class="header-container">
-            {% if post.thumbnail %}
-                <img src="{{ post.thumbnail }}" alt="Thumbnail" class="thumbnail">
-            {% endif %}
-            <div class="header-text">
-                <p class="post-title">{{ post.title }}</p>
-                <p class="post-description">{{ post.description }}</p>
-                <p>By <a rel="author" href="{% url 'home' %}">Justin Smethers</a></p>
-                {% if post.date_posted or post.tags %}
-                <ul class="tag-list tag-list--detail" aria-label="Post metadata">
-                    {% if post.date_posted %}
-                    <li class="tag tag--date">{{ post.date_posted|date:"M j, Y" }}</li>
-                    {% endif %}
-                    {% for tag in post.tags %}
-                    <li class="tag tag--{{ tag }}">{{ tag|upper }}</li>
-                    {% endfor %}
-                </ul>
+<article id="writing" class="article{% if 'reading' in post.tags %} reading-issue{% endif %}" aria-labelledby="{{ title_id }}">
+    <div class="article-header">
+        <div class="article-wrap">
+            <a href="{% url 'home' %}" class="back-button">← All writing</a>
+            <div class="headline">
+                {% if post.thumbnail %}
+                    <img src="{{ post.thumbnail }}" alt="" class="thumbnail" loading="lazy">
+                {% endif %}
+                <div class="headline-text">
+                    <div class="meta">
+                        {% for tag in post.tags %}<span class="tag {{ tag }}">{{ tag|upper }}</span>{% endfor %}
+                        {% if post.date_posted and 'reading' not in post.tags %}
+                            <time datetime="{{ post.date_posted|date:'Y-m-d' }}">{{ post.date_posted|date:"M j, Y" }}</time>
+                        {% endif %}
+                    </div>
+                    <h1 class="post-title" id="{{ title_id }}">{{ post.title }}</h1>
+                    {% if post.description %}<p class="post-description">{{ post.description }}</p>{% endif %}
+                    <p class="byline">By <a rel="author" href="{% url 'home' %}">Justin Smethers</a></p>
+                </div>
+                {% if "reading" in post.tags %}
+                    <div class="issue-art" aria-hidden="true"></div>
+                {% else %}
+                    <div class="post-art" data-slug="{{ post.post_name }}" aria-hidden="true"></div>
                 {% endif %}
             </div>
-        <hr class="divider">
-        </div>
-        <div class="post-content">
-            {{ post.content|safe }} 
         </div>
     </div>
-</div>
-{% endif %}
+    <div class="article-wrap post-content">{{ content|safe }}</div>
+</article>
 {% endblock %}
