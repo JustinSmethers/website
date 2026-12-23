@@ -250,7 +250,13 @@
   buttons.forEach(button => {button.onclick = () => filter(button.dataset.filterTag);});
   $('.filters').hidden = false;
   $('.actions').hidden = false;
-  changeView(getSetting('view') !== 'list' && !!$('.passenger svg'));
+  // Simple always uses the list. Preserve the visitor's separate Factory layout.
+  function syncTheme() {
+    changeView(!document.documentElement.classList.contains('simple') &&
+      getSetting('view') !== 'list' && !!$('.passenger svg'));
+  }
+  syncTheme();
+  document.addEventListener('themechange', syncTheme);
   new ResizeObserver(() => layout()).observe($('.post-list'));
   let lastWidth = innerWidth;
   window.addEventListener('resize', () => {

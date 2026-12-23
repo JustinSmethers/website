@@ -1,0 +1,96 @@
+.article-banner {background:var(--sky)}
+#writing.article {padding:0;background:var(--paper);overflow-wrap:anywhere}
+.article-wrap {width:min(780px,90%);margin:auto}
+.article-header {
+  background:radial-gradient(#1738470d .7px,transparent .95px) 0 0/4px 4px,
+    linear-gradient(var(--sky),#d4f1ed);
+  border-bottom:3px solid var(--ink);
+  padding:clamp(12px,2vw,30px) 0 clamp(24px,3vw,42px);
+}
+.back-button {display:inline-block;font-size:15px;font-weight:700;text-decoration:none;padding:7px 0}
+.back-button:hover {text-decoration:underline}
+.headline {display:flex;gap:clamp(18px,3vw,36px);align-items:center;margin-top:20px}
+.headline-text {flex:1;min-width:0}
+.post-art {width:17%;transform:scaleX(-1)}
+.issue-art {width:23%}
+.post-art:empty,.issue-art:empty,.thumbnail {display:none}
+.article .post-title {margin:10px 0 0;font-size:clamp(32px,4.3vw,54px);letter-spacing:-.045em;text-wrap:balance}
+.post-description {margin-top:12px;font-size:clamp(17px,2vw,20px);text-wrap:pretty}
+.byline {font-size:15px;margin-top:14px}
+.byline a {font-weight:bold}
+.reading-issue .post-title {font-family:Georgia,serif;font-weight:bold}
+.reading-issue .tag {background:#ffb59d}
+
+.post-content {
+  padding:clamp(26px,4vw,52px) 0 72px;
+  font-size:clamp(17px,1.5vw,19px);line-height:1.7;
+}
+.post-content > * {margin:0 0 1.1em}
+.post-content :is(h1,h2,h3,h4,h5,h6) {
+  margin:1.55em 0 .55em;
+  text-shadow:none;font-style:normal;line-height:1.22;letter-spacing:-.025em;
+}
+.post-content :is(h1,h2) {font-size:1.55em}
+.post-content h3 {font-size:1.24em}
+.post-content :is(h4,h5,h6) {font-size:1.05em}
+.post-content > :first-child {margin-top:0}
+.post-content a {color:#105b82;text-decoration-thickness:.08em}
+.post-content a:hover {color:#993c21}
+.post-content :is(ul,ol) {padding-left:1.45em}
+.post-content ul {list-style:disc}
+.post-content ol {list-style:decimal}
+.post-content li + li {margin-top:.45em}
+.post-content li > :is(ul,ol) {margin-top:.45em}
+.post-content blockquote {border-left:5px solid var(--red);padding:.85em 1.15em;background:#fff2c8}
+.post-content blockquote p + p {margin-top:1em}
+.post-content img {display:block;max-width:100%;height:auto;margin:1.2em auto;border-radius:6px}
+.post-content :is(iframe,video) {max-width:100%}
+.post-content code {font: .89em/1.55 var(--mono)}
+.post-content :not(pre) > code {background:#19344510;border-radius:4px;padding:.1em .28em}
+.post-content .codehilite,.post-content pre {border-radius:10px}
+.post-content pre {overflow:auto;padding:1em;background:#0d1117;color:#e6edf3;line-height:1.45}
+.post-content .codehilite pre {margin:0}
+.post-content table {display:block;overflow-x:auto;border-collapse:collapse;font-size:.88em}
+.post-content :is(th,td) {text-align:left;border:1px solid #89938d;padding:.42em .75em}
+.post-content th {background:#19344510}
+.post-content hr {border:none;border-top:1px dashed currentColor;margin:2em 0;opacity:.45}
+.reading-issue .post-content > :is(ul,ol) {list-style:none;padding:0}
+.reading-issue .post-content > :is(ul,ol) > li + li {border-top:1px dashed #9e9f8c;margin-top:1.25em;padding-top:1.25em}
+
+@media (max-width:620px) {
+  .headline {position:relative;display:block;margin-top:12px}
+  .post-art,.issue-art {position:absolute;right:0;top:-46px;width:74px}
+  .issue-art {width:100px}
+  .headline .meta {padding-right:84px;min-height:38px}
+  .post-content {padding-bottom:38px}
+}
+
+/* The original dark post card and the unboxed weekly reading layout. */
+.simple .article-banner,.simple #writing.article,.simple .article-header {background:none;border:none}
+.simple #writing.article {width:min(920px,92%);margin:20px auto 44px}
+.simple .article-wrap {width:100%}
+.simple .article-header {padding:0}
+.simple .back-button {color:#93c5fd;margin-bottom:14px}
+.simple .headline {margin:0}
+.simple .post-art,.simple .issue-art {display:none}
+.simple .thumbnail {display:block;width:23%;aspect-ratio:1;object-fit:cover;border-radius:50%}
+.simple .article .post-title {color:white;font-size:clamp(28px,4vw,40px);line-height:1.2}
+.simple .byline {color:#cbd5e1}
+.simple .post-content {padding:28px 0 0}
+.simple .article:not(.reading-issue) :is(.headline,.post-content) {
+  background:#333;border:1px solid #ccc;box-shadow:0 0 14px #ffffff38;padding:clamp(18px,4vw,44px);
+}
+.simple .article:not(.reading-issue) .headline {border-radius:8px 8px 0 0;border-bottom:none}
+.simple .article:not(.reading-issue) .post-content {border-radius:0 0 8px 8px}
+.simple .reading-issue .article-wrap {max-width:44rem}
+.simple .reading-issue :is(.meta,.post-description) {display:none}
+.simple .reading-issue .post-title,.simple .post-content h1 {color:#f6b6b6}
+.simple .post-content h2 {color:#f7c59f}
+.simple .post-content h3 {color:#b9d7f2}
+.simple .post-content a {color:#93c5fd}
+.simple .post-content blockquote {background:#292929;border-color:#9ca3af;font-style:italic}
+.simple .post-content :is(th,:not(pre) > code) {background:#484848}
+@media (max-width:620px) {
+  .simple .thumbnail {width:min(48%,155px);margin:0 auto 14px}
+  .simple .headline .meta {padding-right:0}
+}

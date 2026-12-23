@@ -271,7 +271,13 @@
     if (element) element.innerHTML = draw();
   };
   put('.panorama', panorama);
-  put('.kiosk', stand);
+  put('.kiosk, .issue-art', stand);
+  const art = document.querySelector('.post-art');
+  if (art) {
+    const sign = box(72,26,42,32,4,ivory) + box(78,32,30,7,1,gold,0) +
+      path('M79 45h28m-28 6h17','none',2);
+    art.innerHTML = svg('0 0 117 128',traveler(art.dataset.slug) + sign);
+  }
   put('.lounge', lounge);
   document.querySelectorAll('.post-list-item').forEach((post,i) => {
     const puppet = post.querySelector('.passenger');
