@@ -31,7 +31,6 @@ test('published post pages and local images are available', async ({ page, reque
 });
 
 test('static export preserves legacy redirects and returns 404 for unpublished pages', async ({ request }) => {
-  test.skip(!process.env.STATIC_SITE && !process.env.PLAYWRIGHT_BASE_URL, 'Static hosting check');
   const root = await request.get('/', { maxRedirects: 0 });
   expect(root.status()).toBe(200);
   const oldBlog = await request.get('/blog/', { maxRedirects: 0 });
@@ -115,7 +114,6 @@ test('filters posts by tag', async ({ page }) => {
 });
 
 test('static sitemap lists the homepage, author page, posts, and profile images', async ({ page, request }) => {
-  test.skip(!process.env.STATIC_SITE && !process.env.PLAYWRIGHT_BASE_URL, 'Static hosting check');
   const origin = 'https://justinsmethers.com';
 
   await page.goto('/');

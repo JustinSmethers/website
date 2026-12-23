@@ -1,31 +1,36 @@
 {
   "name": "website",
   "version": "1.0.0",
-  "description": "Documentation for developing the Buzzz Django application.",
-  "main": "index.js",
+  "license": "ISC",
+  "devDependencies": {
+    "@astrojs/check": "^0.9.12",
+    "@playwright/test": "^1.57.0",
+    "@types/markdown-it": "^14.2.0",
+    "@types/markdown-it-footnote": "^3.0.4",
+    "@types/node": "^24.19.5",
+    "astro": "^7.5.3",
+    "markdown-it": "^15.2.1",
+    "markdown-it-footnote": "^4.1.0",
+    "pixelmatch": "^8.0.0",
+    "pngjs": "^7.0.0",
+    "typescript": "^5.9.3",
+    "wrangler": "4.177.0"
+  },
+  "private": true,
+  "type": "module",
   "scripts": {
-    "build:static": "python scripts/build_static.py",
-    "preview:static": "wrangler dev --ip 127.0.0.1 --port 8000",
+    "dev": "astro dev",
+    "check": "astro check",
+    "build": "astro build",
+    "preview": "wrangler dev --ip 127.0.0.1 --port 8000",
     "deploy:cloudflare": "wrangler deploy",
-    "test:static": "STATIC_SITE=1 playwright test",
-    "test": "playwright test",
+    "test": "npm run build && playwright test",
     "test:e2e": "playwright test",
     "test:e2e:headed": "playwright test --headed",
-    "test:e2e:ui": "playwright test --ui"
+    "test:e2e:ui": "playwright test --ui",
+    "compare": "node verification/compare.mjs"
   },
-  "repository": {
-    "type": "git",
-    "url": "git+https://github.com/JustinSmethers/website.git"
-  },
-  "keywords": [],
-  "author": "",
-  "license": "ISC",
-  "bugs": {
-    "url": "https://github.com/JustinSmethers/website/issues"
-  },
-  "homepage": "https://github.com/JustinSmethers/website#readme",
-  "devDependencies": {
-    "@playwright/test": "^1.57.0",
-    "wrangler": "4.147.0"
+  "overrides": {
+    "@astrojs/astro2tsx": "0.1.5"
   }
 }

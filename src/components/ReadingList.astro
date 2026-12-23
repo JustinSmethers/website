@@ -1,0 +1,20 @@
+---
+import type { Post } from '../lib/posts';
+
+interface Props {
+    issues: Post[];
+}
+
+const { issues } = Astro.props;
+---
+<ul class="reading-list">
+    {issues.map(issue => (
+        <li>
+            <a href={issue.url}>
+                <time datetime={issue.date}>{issue.dateLabel}</time>
+                <span>{issue.description || issue.title}</span>
+                <span aria-hidden="true">→</span>
+            </a>
+        </li>
+    ))}
+</ul>

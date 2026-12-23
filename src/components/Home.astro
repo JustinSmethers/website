@@ -1,0 +1,123 @@
+---
+import Site from '../layouts/Site.astro';
+import ReadingList from './ReadingList.astro';
+import { getPosts, recordedTalks } from '../lib/posts';
+
+const all = await getPosts();
+const reading = all.filter(post => post.tags.includes('reading'));
+const posts = all.filter(post => !post.tags.includes('reading'));
+const tags = [...new Set(posts.flatMap(post => post.tags))].sort();
+const talks = recordedTalks(posts);
+---
+<Site>
+    <div slot="intro" class="intro">
+        <a class="portrait" href="/about/" aria-label="About Justin Smethers">
+            <img src="/static/blog/images/justin-smethers-headshot.jpg" alt="Justin Smethers profile"
+                 width="460" height="460" fetchpriority="high" />
+            <svg viewBox="0 0 168 168" aria-hidden="true" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round">
+                <path fill="#ffcf50" d="M147 5Q149 19 160 21Q149 23 147 37Q145 23 134 21Q145 19 147 5Z"/>
+                <path fill="#fffae8" d="M163 37Q164 44 170 45Q164 46 163 53Q162 46 156 45Q162 44 163 37Z"/>
+                <path fill="#ff6743" d="M12 115Q14 125 21 126Q14 127 12 137Q10 127 3 126Q10 125 12 115Z"/>
+            </svg>
+        </a>
+        <h1>Justin Smethers</h1>
+        <p>I’m a senior analytics engineer at Brooklyn Data. I write about analytics engineering, Python, and how I use AI tools to build software.</p>
+    </div>
+
+    {reading.length > 0 && (
+        <section class="stand" aria-labelledby="news-title">
+            <div class="wrap">
+                <div class="kiosk" aria-hidden="true"></div>
+                <div class="papers">
+                    <h2 id="news-title">What I’m reading</h2>
+                    <ReadingList issues={reading.slice(0, 3)} />
+                    {reading.length > 3 && (
+                        <details class="reading-archive">
+                            <summary><span class="show-more">Show all {reading.length} weeks</span><span class="show-less">Show fewer weeks</span></summary>
+                            <ReadingList issues={reading.slice(3)} />
+                        </details>
+                    )}
+                </div>
+            </div>
+        </section>
+    )}
+    {posts.length > 0 && (
+        <section id="writing" class="wrap" aria-labelledby="title">
+            <div class="toolbar">
+                <h2 id="title">Writing</h2>
+                <div class="actions" hidden>
+                    <button id="motion" type="button" aria-label="Pause animation" title="Pause animation">
+                        <svg aria-hidden="true" viewBox="0 0 20 20" width="18" height="18"><path class="pause" d="M5 3h3.5v14H5zm6.5 0H15v14h-3.5z"/><path class="play" d="M5 2l13 8-13 8z"/></svg>
+                    </button>
+                    <button id="view" type="button">
+                        <svg aria-hidden="true" viewBox="0 0 20 20" width="18" height="18"><path d="M1 3h3v3H1zm0 6h3v3H1zm0 6h3v3H1zM7 3h12v3H7zm0 6h12v3H7zm0 6h12v3H7z"/></svg>
+                        <span>List view</span>
+                    </button>
+                </div>
+                <div class="filters" role="group" aria-label="Filter writing by tag" hidden>
+                    <button type="button" data-filter-tag="all" aria-pressed="true">All</button>
+                    {tags.map(tag => (
+                        <button type="button" data-filter-tag={tag} aria-pressed="false">{tag.toUpperCase()}</button>
+                    ))}
+                </div>
+            </div>
+            <p class="hint">Follow the arrows. Tap a character to preview, or a sign to read.</p>
+            <div class="concourse">
+                <div class="tracks" aria-hidden="true"></div>
+                <div class="lounge" aria-hidden="true" hidden></div>
+                <ol class="post-list">
+                    {posts.map((post, index) => (
+                        <li class="post-list-item" data-tags={post.tags.join(',')} data-slug={post.slug}>
+                            <button hidden class="passenger" type="button" aria-expanded="false"
+                                    aria-label={`Preview ${post.title}`} aria-controls={`summary-${index + 1}`}></button>
+                            <a href={post.url} class="placard">
+                                <div class="meta">
+                                    {post.tags.map(tag => <span class={`tag ${tag}`}>{tag.toUpperCase()}</span>)}
+                                    <time class="post-date" datetime={post.date}>{post.dateLabel}</time>
+                                </div>
+                                <h3 class="post-list-title">{post.title}</h3>
+                                <div class="description" id={`summary-${index + 1}`}>
+                                    {post.description && <p class="post-list-blurb">{post.description}</p>}
+                                    <span class="open">Open {post.tags[0] || 'post'} ↗</span>
+                                </div>
+                            </a>
+                        </li>
+                    ))}
+                </ol>
+            </div>
+            <p class="sr" role="status"></p>
+        </section>
+    )}
+    {talks.length > 0 && (
+        <section class="screening" aria-labelledby="talks-heading">
+            <div class="wrap">
+                <div class="film-heading">
+                    <h2 id="talks-heading">Recorded talks</h2>
+                    <div class="film-controls" hidden>
+                        <button type="button" aria-label="Previous talk" aria-controls="films">←</button>
+                        <button type="button" aria-label="Next talk" aria-controls="films">→</button>
+                    </div>
+                </div>
+                <ul id="films" tabindex={0} aria-label="Talk recordings">
+                    {talks.map(({ post, videoId, poster }) => (
+                        <li class="film" data-video={videoId}>
+                            <div class="screen">
+                                <a href={`https://www.youtube.com/watch?v=${videoId}`} class="play-talk"
+                                   target="_blank" rel="noopener" aria-label={`Play ${post.title}`}>
+                                    <img class="film-cover" src={poster} alt="" loading="lazy"
+                                         decoding="async" referrerpolicy="no-referrer" />
+                                    <span class="play-icon" aria-hidden="true"></span>
+                                </a>
+                            </div>
+                            <h3>{post.title}</h3>
+                            <div class="film-links">
+                                <a href={post.url}>Talk notes</a>
+                                <a href={`https://www.youtube.com/watch?v=${videoId}`} target="_blank" rel="noopener">YouTube ↗</a>
+                            </div>
+                        </li>
+                    ))}
+                </ul>
+            </div>
+        </section>
+    )}
+</Site>

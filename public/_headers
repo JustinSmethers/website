@@ -1,0 +1,4 @@
+https://:worker.justin-smethers.workers.dev/*
+  X-Robots-Tag: noindex
+/*
+  X-Content-Type-Options: nosniff
