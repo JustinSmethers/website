@@ -10,7 +10,7 @@ const pages = {
   code: '/blog/post/1-billion-row-challenge-in-python/',
 };
 
-export async function capture(origin, output, setupPage = async () => {}) {
+export async function capture(origin, output, setupPage = async () => {}, only = null) {
   const browser = await chromium.launch();
   await mkdir(output, {recursive:true});
   try {
@@ -21,6 +21,8 @@ export async function capture(origin, output, setupPage = async () => {}) {
       for (const [width,height] of sizes) {
         await page.setViewportSize({width,height});
         for (const [name, url] of Object.entries(pages)) {
+          const file = name+'-'+theme+'-'+width+'x'+height+'.png';
+          if (only && !only.has(file)) continue;
           const response = await page.goto(url);
           if (!response.ok()) throw Error(url + ' ' + response.status());
           await page.evaluate(async () => {
@@ -36,7 +38,7 @@ export async function capture(origin, output, setupPage = async () => {}) {
             });
             await new Promise(done => requestAnimationFrame(() => requestAnimationFrame(done)));
           });
-          await page.screenshot({path:output+'/'+name+'-'+theme+'-'+width+'x'+height+'.png',fullPage:true,animations:'disabled'});
+          await page.screenshot({path:output+'/'+file,fullPage:true,animations:'disabled'});
         }
       }
       await page.close();
