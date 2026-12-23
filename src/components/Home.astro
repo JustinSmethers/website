@@ -76,8 +76,10 @@ const talks = recordedTalks(posts);
                                 </div>
                                 <h3 class="post-list-title">{post.title}</h3>
                                 <div class="description" id={`summary-${index + 1}`}>
-                                    {post.description && <p class="post-list-blurb">{post.description}</p>}
-                                    <span class="open">Open {post.tags[0] || 'post'} ↗</span>
+                                    <div class="description-content">
+                                        {post.description && <p class="post-list-blurb">{post.description}</p>}
+                                        <span class="open">Open {post.tags[0] || 'post'} ↗</span>
+                                    </div>
                                 </div>
                             </a>
                         </li>
