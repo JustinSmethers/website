@@ -54,7 +54,7 @@ export function checkNpm(before, after) {
 
 export function checkActions(before, after) {
   const lines = before.split('\n'), next = after.split('\n');
-  const action = /^(\s*- uses: actions\/(?:checkout|setup-node|upload-artifact)@v)(\d+\.\d+\.\d+)$/;
+  const action = /^(\s*(?:- )?uses: actions\/(?:checkout|setup-node|upload-artifact)@v)(\d+\.\d+\.\d+)$/;
   requireSafe(lines.length === next.length && before !== after, 'Unexpected workflow edits');
   lines.forEach((line, i) => {
     if (line === next[i]) return;

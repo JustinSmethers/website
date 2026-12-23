@@ -22,6 +22,10 @@ test('allow compatible lockfile updates only', () => {
 
 test('allow only same-major action version edits', () => {
   checkActions(action('6.1.0'), action('6.2.0'));
+  const named = '      - name: Save browser diagnostics\n        uses: actions/upload-artifact@v6.0.0';
+  checkActions(named, named.replace('6.0.0', '6.0.1'));
+  assert.throws(() => checkActions(named, named.replace('6.0.0', '7.0.2')), /Major version/);
+  assert.throws(() => checkActions(named, named.replace('        uses:', '      - uses:')));
   for (const line of [action('7.0.0'), action('6.1.1') + '\n      - run: whoami',
     action('6.2.0').replace('checkout', 'setup-node')]) {
     assert.throws(() => checkActions(action('6.1.0'), line));
