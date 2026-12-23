@@ -71,6 +71,25 @@ test('signs, reduced motion and a stable alternative to the queue', async ({ pag
   await expect(first.locator('.description')).toBeVisible();
 });
 
+test('hovering either the character or the card previews the post', async ({ page }) => {
+  await page.goto('/');
+  const writing = page.getByRole('region', { name: 'Writing', exact: true });
+  await expect(writing.getByText(/Follow the arrows/)).toHaveCount(0);
+  const first = writing.locator('.post-list-item').first();
+  const character = first.getByRole('button');
+  const card = first.getByRole('link');
+  const description = card.locator('.post-list-blurb');
+  for (const target of [card, character]) {
+    await expect(description).toBeHidden();
+    await target.hover();
+    await expect(description).toBeVisible();
+    await expect(character).toHaveAttribute('aria-expanded', 'true');
+    await writing.getByRole('heading', { name: 'Writing', exact: true }).hover();
+    await expect(character).toHaveAttribute('aria-expanded', 'false');
+  }
+  await expect(description).toBeHidden();
+});
+
 test('touch preview leaves the title as a direct link', async ({ browser }) => {
   const page = await browser.newPage({hasTouch:true, isMobile:true,viewport:{width:390,height:844}});
   await page.goto('/');
