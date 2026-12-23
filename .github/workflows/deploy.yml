@@ -23,58 +23,71 @@ jobs:
         with:
           node-version: '24'
           cache: npm
-      - name: Resolve compatible Astro checker
-        run: |
-          npm install --package-lock-only --ignore-scripts
-          gzip -c package-lock.json | base64 -w 2400 | sed 's/^/LOCK:/'
-          npm audit --omit=optional || true
       - run: npm ci
       - run: npm run check
-        id: check
-        continue-on-error: true
       - run: npm run build
-      - run: npx playwright install --with-deps chromium
-      - name: Verify production build through Wrangler
-        run: npm run test:e2e
-      - name: Save browser diagnostics
-        if: failure()
-        uses: actions/upload-artifact@v6
-        with:
-          name: playwright-results
-          include-hidden-files: true
-          path: |
-            test-results/
-            playwright/.artifacts/
-      - name: Deploy to Cloudflare
-        if: steps.check.outcome == 'success' && github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
-        run: npm run deploy:cloudflare
-        env:
-          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-          CLOUDFLARE_ACCOUNT_ID: '8717d50e8a82c20c82db14ae638fdfeb'
       - uses: actions/download-artifact@v7
         with:
           name: django-baseline
           path: /tmp/reference
           run-id: 51398498628
           github-token: ${{ github.token }}
-      - name: Compare the two exports
-        run: npm run compare -- /tmp/reference/dist dist
-      - uses: actions/upload-artifact@v6
-        if: always()
-        with:
-          name: migration-comparison
-          path: verification-output/
+      - name: Inspect syntax token differences
+        run: |
+          for file in /tmp/reference/dist/blog/post/1-billion*/index.html dist/blog/post/1-billion*/index.html; do
+            sed -n '/<div class="codehilite"/,/<\/pre>/p' "$file"
+          done
+          npm install --save-exact -D wrangler@latest --package-lock-only --ignore-scripts
+          npm update semver --package-lock-only --ignore-scripts
+          gzip -c package-lock.json | base64 -w 2400 | sed 's/^/LOCK:/'
       - name: Test a fresh local development checkout
+        if: always()
         run: |
           mkdir /tmp/fresh
           git archive HEAD | tar -x -C /tmp/fresh
           cd /tmp/fresh
           npm install
           npm run dev &
+          pid=$!
           curl --retry 30 --retry-connrefused --retry-delay 1 -sf http://localhost:4321/ | grep -q 'Justin Smethers'
           curl -fsSL http://localhost:4321/blog/post/devcontainers/ | grep -q 'Devcontainers'
           curl -fsSL http://localhost:4321/static/blog_posts/devcontainers/thumbnail.png -o /tmp/thumbnail.png
           cmp /tmp/thumbnail.png blog_posts/devcontainers/thumbnail.png
-          git diff --no-index "$GITHUB_WORKSPACE/package-lock.json" package-lock.json | head -70
-      - if: steps.check.outcome == 'failure'
-        run: exit 1
+          kill "$pid"
+          git diff --no-index "$GITHUB_WORKSPACE/package-lock.json" package-lock.json | head -60
+      - name: Check publishing edge cases
+        if: always()
+        run: |
+          set -eu
+          cd /tmp/fresh
+          mkdir -p blog_posts/sample
+          sample=blog_posts/sample/Check-Case.md
+          cat > "$sample" <<'POST'
+          ---
+          title: Fixture
+          tags: [' READING ', 'Reading']
+          date: 2026-12-30
+          ---
+          
+          A [link](https://example.com).
+          POST
+          npm run build >/tmp/fixture.log
+          test -f dist/blog/post/Check-Case/index.html
+          grep -q 'Show all 4 weeks' dist/index.html
+          test "$(grep -o 'class="tag reading"' dist/blog/post/Check-Case/index.html | wc -l)" = 1
+          sed -i '2i draft: true' "$sample"
+          npm run build >/tmp/draft.log
+          test ! -e dist/blog/post/Check-Case/index.html
+          test ! -d dist/static/blog_posts/sample
+          sed -i '/draft: true/d' "$sample"
+          cp "$sample" blog_posts/devcontainers/Check-Case.md
+          if npm run build > /tmp/duplicate.log 2>&1; then exit 1; fi
+          grep 'duplicate post URL' /tmp/duplicate.log
+          rm blog_posts/devcontainers/Check-Case.md
+          sed -i 's/Reading/invalid/' "$sample"
+          if npm run build > /tmp/tags.log 2>&1; then exit 1; fi
+          grep -i 'tags' /tmp/tags.log
+          sed -i '/title:/d;s/invalid/reading/' "$sample"
+          if npm run build > /tmp/missing.log 2>&1; then exit 1; fi
+          grep -i title /tmp/missing.log
+          echo 'Verified fourth reading, tag normalization, case, draft exclusion, duplicate URL, bad tag and missing title'

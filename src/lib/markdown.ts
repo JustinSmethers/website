@@ -68,7 +68,7 @@ export function renderPost(body: string, title: string, assetBase: string) {
     for (const child of token.children ?? []) {
       if (child.type !== 'image') continue;
       const src = child.attrGet('src');
-      if (src && !/^(?:[a-z][\w+.-]*:|\/|#)/i.test(src)) child.attrSet('src', assetBase + src);
+      if (typeof src === 'string' && src && !/^(?:[a-z][\w+.-]*:|\/|#)/i.test(src)) child.attrSet('src', assetBase + src);
     }
 
     if (token.type !== 'heading_open') return;
