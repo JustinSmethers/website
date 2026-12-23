@@ -69,7 +69,7 @@ jobs:
           npm run compare -- "$RUNNER_TEMP/base/dist" dist
       - name: Save browser diagnostics
         if: failure()
-        uses: actions/upload-artifact@v6.0.0
+        uses: actions/upload-artifact@v7.0.2
         with:
           name: playwright-results
           include-hidden-files: true
