@@ -26,20 +26,31 @@ jobs:
       - run: npm ci
       - run: npm run check
       - run: npm run build
+      - run: npx playwright install --with-deps chromium
+      - name: Verify production build through Wrangler
+        run: npm run test:e2e
+      - name: Save browser diagnostics
+        if: failure()
+        uses: actions/upload-artifact@v6
+        with:
+          name: playwright-results
+          include-hidden-files: true
+          path: |
+            test-results/
+            playwright/.artifacts/
       - uses: actions/download-artifact@v7
         with:
           name: django-baseline
           path: /tmp/reference
           run-id: 51398498628
           github-token: ${{ github.token }}
-      - name: Inspect syntax token differences
-        run: |
-          for file in /tmp/reference/dist/blog/post/1-billion*/index.html dist/blog/post/1-billion*/index.html; do
-            sed -n '/<div class="codehilite"/,/<\/pre>/p' "$file"
-          done
-          npm install --save-exact -D wrangler@latest --package-lock-only --ignore-scripts
-          npm update semver --package-lock-only --ignore-scripts
-          gzip -c package-lock.json | base64 -w 2400 | sed 's/^/LOCK:/'
+      - name: Compare the two exports
+        run: npm run compare -- /tmp/reference/dist dist
+      - uses: actions/upload-artifact@v6
+        if: always()
+        with:
+          name: migration-comparison
+          path: verification-output/
       - name: Test a fresh local development checkout
         if: always()
         run: |
@@ -54,7 +65,7 @@ jobs:
           curl -fsSL http://localhost:4321/static/blog_posts/devcontainers/thumbnail.png -o /tmp/thumbnail.png
           cmp /tmp/thumbnail.png blog_posts/devcontainers/thumbnail.png
           kill "$pid"
-          git diff --no-index "$GITHUB_WORKSPACE/package-lock.json" package-lock.json | head -60
+          cmp "$GITHUB_WORKSPACE/package-lock.json" package-lock.json
       - name: Check publishing edge cases
         if: always()
         run: |
@@ -91,3 +102,35 @@ jobs:
           if npm run build > /tmp/missing.log 2>&1; then exit 1; fi
           grep -i title /tmp/missing.log
           echo 'Verified fourth reading, tag normalization, case, draft exclusion, duplicate URL, bad tag and missing title'
+      - name: Upload isolated Astro review version without routing production traffic
+        if: github.event_name == 'pull_request' && github.event.pull_request.number == 35 && github.event.pull_request.head.repo.full_name == github.repository && github.head_ref == 'migration/astro-static'
+        run: npx wrangler versions upload --preview-alias astro-review --message "Astro review for PR 35"
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: '8717d50e8a82c20c82db14ae638fdfeb'
+      - name: Check preview and production independently
+        run: |
+          node --input-type=module <<'JS'
+          import assert from 'node:assert/strict';
+          import { readFileSync } from 'node:fs';
+          const preview = "https://astro-review-justinsmethers-blog.justin-smethers.workers.dev";
+          const pages = [...readFileSync("dist/sitemap.xml","utf8").matchAll(/<loc>(.*?)<\/loc>/g)].map(m => new URL(m[1]).pathname);
+          for (const site of ["https://justinsmethers.com","https://www.justinsmethers.com",preview]) {
+            const index = await fetch(site);
+            console.log(site, index.status, index.headers.get('server'), index.headers.get('x-robots-tag'));
+            assert.equal(index.status, 200);
+            if (site === preview) assert.match(index.headers.get("x-robots-tag") || "", /noindex/);
+            const page = await index.text();
+            assert.ok(page.includes('data-theme="factory"') && page.includes('data-theme="simple"'));
+            assert.ok(page.includes('reading-2026-12-23'));
+            const map = await fetch(site + '/sitemap.xml');
+            assert.deepEqual([...((await map.text()).matchAll(/<loc>(.*?)<\/loc>/g))].map(m=>new URL(m[1]).pathname), pages);
+            for (const path of [...pages, '/blog/']) {
+              const response = await fetch(site + path, {redirect:'manual'});
+              assert.equal(response.status, 200,site+path);
+              const html = await response.text();
+              if (path.endsWith('reading-2026-12-23/')) assert.ok(html.includes('30:01'));
+            }
+            console.log('All',pages.length+1,'page routes verified for',site);
+          }
+          JS

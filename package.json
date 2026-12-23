@@ -14,7 +14,7 @@
     "pixelmatch": "^8.0.0",
     "pngjs": "^7.0.0",
     "typescript": "^5.9.3",
-    "wrangler": "4.147.0"
+    "wrangler": "4.177.0"
   },
   "private": true,
   "type": "module",

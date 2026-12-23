@@ -182,6 +182,11 @@ function imageDiff(file) {
   writeFileSync(join(out, 'diff', file), PNG.sync.write(diff));
   report.screenshots[file] = changed;
   if (changed || a.height !== b.height || a.width !== b.width) {
+    const rows = new Set();
+    for (let i = 0; i < diff.data.length; i += 4) {
+      if (diff.data[i] === 255 && diff.data[i + 1] === 0) rows.add(Math.floor(i / (4 * width)));
+    }
+    console.error(file, 'Affected rows:', [...rows].slice(0, 40).join(','));
     failures.add(`${file} ${changed} pixels differ, ${a.width}×${a.height} → ${b.width}×${b.height}`);
   }
 }
@@ -189,6 +194,8 @@ function imageDiff(file) {
 const a = await serve(original), b = await serve(candidate);
 try {
   await verifyPages(a, b);
+  console.log('Total gzipped HTML bytes:', [0, 1].map(i =>
+    Object.values(report.pages).reduce((n, page) => n + page.gzipBytes[i], 0)).join(' → '));
   await capture(a.origin, join(out, 'before'), setupPage);
   await capture(b.origin, join(out, 'after'), setupPage);
   const screenshots = readdirSync(join(out, 'before')).filter(name => name.endsWith('.png'));

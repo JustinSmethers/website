@@ -15,20 +15,20 @@ function stringLiteral(value: string) {
   return span('sa', value[0]) + pieces.map(piece => {
     if (piece === '{{' || piece === '}}') return span('se', piece);
     if (piece.startsWith('{') && piece.endsWith('}')) {
-      return span('si', '{') + highlightPython(piece.slice(1, -1)) + span('si', '}');
+      return span('si', '{') + highlightPython(piece.slice(1, -1), true) + span('si', '}');
     }
-    return piece ? span(kind, piece) : '';
+    return piece.split('\n').map(line => line ? span(kind, line) : '').join('\n');
   }).join('');
 }
 
-const pythonToken = /#[^\n]*|[fF]?(?:"""[\s\S]*?"""|'''[\s\S]*?'''|"(?:\\.|[^"\\\n])*"|'(?:\\.|[^'\\\n])*')|[A-Za-z_]\w*|\d+(?:\.\d+)?|[^\S\n]+|[\s\S]/g;
+const pythonToken = /#[^\n]*|[fF]?(?:"""[\s\S]*?"""|'''[\s\S]*?'''|"(?:\\.|[^"\\\n])*"|'(?:\\.|[^'\\\n])*')|[A-Za-z_]\w*|\d+(?:\.\d+)?|[()[\]{},:;]+|[^\S\n]+|[\s\S]/g;
 
-export function highlightPython(code: string): string {
+export function highlightPython(code: string, interpolation = false): string {
   let importing = false;
   let previous = '';
   return code.replace(pythonToken, token => {
     if (token === '\n') importing = false;
-    if (token.trim() === '') return token;
+    if (token.trim() === '') return interpolation ? span('w', token) : token;
     const before = previous;
     previous = token;
     if (token.startsWith('#')) return span('c1', token);
@@ -47,6 +47,6 @@ export function highlightPython(code: string): string {
       return span(token === 'print' ? 'nb' : 'n', token);
     }
     if (/^\d/.test(token)) return span(token.includes('.') ? 'mf' : 'mi', token);
-    return span('()[]{},:;'.includes(token) ? 'p' : 'o', token);
+    return span('()[]{},:;'.includes(token[0]) ? 'p' : 'o', token);
   });
 }
