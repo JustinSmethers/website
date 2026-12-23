@@ -335,8 +335,6 @@ body:not(.paused) .belt:before {animation:ride 3.3s linear infinite}
   .queue .post-list-item {break-inside:avoid;margin-bottom:1em}
 }
 
-.hint {display:none}
-.queue .hint {display:block;color:#455963;font-size:14px;line-height:1.4}
 .lounge {position:absolute;text-align:center;pointer-events:none}
 .lounge svg {width:clamp(240px,82%,305px);margin:auto}
 body:not(.queue) .lounge {display:none}
@@ -352,7 +350,6 @@ body:not(.queue) .lounge {display:none}
   .belt.reverse i {left:-16px}
 }
 @media (max-width:759px) {
-  .queue .hint {margin:10px 0 4px}
   .belt i {right:-10px}
   .belt.reverse i {left:-10px}
   .belt i:after {width:18px;right:-10px;background-size:13px 17px}

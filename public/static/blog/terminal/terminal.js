@@ -115,13 +115,16 @@
   let hoverTimer;
   items.forEach(item => {
     const character = item.querySelector('button');
-    character.addEventListener('pointerenter', e => {
-      if (e.pointerType !== 'mouse' || pinned || running.size) return;
-      clearTimeout(hoverTimer);
-      hoverTimer = setTimeout(() => {
-        if (character.matches(':hover') && !pinned && !running.size) lift(item);
-      }, 140);
-    });
+    const placard = item.querySelector('a');
+    for (const target of [character, placard]) {
+      target.addEventListener('pointerenter', e => {
+        if (e.pointerType !== 'mouse' || !queued || raised === item || pinned || running.size) return;
+        clearTimeout(hoverTimer);
+        hoverTimer = setTimeout(() => {
+          if (target.matches(':hover') && !pinned && !running.size) lift(item);
+        }, 140);
+      });
+    }
     item.addEventListener('pointerleave', () => {
       clearTimeout(hoverTimer);
       if (raised === item && !pinned) lower();
@@ -130,7 +133,7 @@
       if (item === raised && pinned) lower();
       else lift(item,true);
     };
-    item.querySelector('a').addEventListener('focus', e => {
+    placard.addEventListener('focus', e => {
       if (e.target.matches(':focus-visible')) lift(item,true);
     });
     item.addEventListener('focusout', e => {
