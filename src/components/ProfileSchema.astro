@@ -1,0 +1,28 @@
+---
+interface Props {
+    image: string;
+}
+
+const { image } = Astro.props;
+const profile = {
+    "@context": "https://schema.org",
+    "@type": "ProfilePage",
+    "mainEntity": {
+        "@type": "Person",
+        "@id": "https://justinsmethers.com/#justin-smethers",
+        "name": "Justin Smethers",
+        "url": "https://justinsmethers.com/",
+        "image": `https://justinsmethers.com${image}`,
+        "jobTitle": "Senior Analytics Engineer",
+        "worksFor": {
+            "@type": "Organization",
+            "name": "Brooklyn Data"
+        },
+        "sameAs": [
+            "https://www.linkedin.com/in/justinsmethers/",
+            "https://github.com/JustinSmethers"
+        ]
+    }
+};
+---
+<script is:inline type="application/ld+json" set:html={JSON.stringify(profile)}></script>

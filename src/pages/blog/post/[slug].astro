@@ -1,0 +1,45 @@
+---
+import Site from '../../../layouts/Site.astro';
+import { getPosts, type Post } from '../../../lib/posts';
+
+export async function getStaticPaths() {
+    const posts = await getPosts();
+    return posts.map(post => ({ params: { slug: post.slug }, props: { post } }));
+}
+
+interface Props {
+    post: Post;
+}
+
+const { post } = Astro.props;
+const reading = post.tags.includes('reading');
+---
+<Site post={post}>
+    <article id="writing" class={reading ? 'article reading-issue' : 'article'} aria-labelledby={post.titleId}>
+        <div class="article-header">
+            <div class="article-wrap">
+                <a href="/" class="back-button">← All writing</a>
+                <div class="headline">
+                    {post.thumbnail && (
+                        <img src={post.thumbnail} alt="" class="thumbnail" loading="lazy" />
+                    )}
+                    <div class="headline-text">
+                        <div class="meta">
+                            {post.tags.map(tag => <span class={`tag ${tag}`}>{tag.toUpperCase()}</span>)}
+                            {!reading && <time datetime={post.date}>{post.dateLabel}</time>}
+                        </div>
+                        <h1 class="post-title" id={post.titleId}>{post.title}</h1>
+                        {post.description && <p class="post-description">{post.description}</p>}
+                        <p class="byline">By <a rel="author" href="/">Justin Smethers</a></p>
+                    </div>
+                    {reading ? (
+                        <div class="issue-art" aria-hidden="true"></div>
+                    ) : (
+                        <div class="post-art" data-slug={post.slug} aria-hidden="true"></div>
+                    )}
+                </div>
+            </div>
+        </div>
+        <div class="article-wrap post-content" set:html={post.html}></div>
+    </article>
+</Site>

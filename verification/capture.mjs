@@ -1,5 +1,5 @@
 import { chromium } from '@playwright/test';
-import { mkdir, writeFile } from 'node:fs/promises';
+import { mkdir } from 'node:fs/promises';
 
 const sizes = [[1440,1000],[1280,800],[768,1024],[390,844],[375,667]];
 const pages = {
@@ -10,12 +10,13 @@ const pages = {
   code: '/blog/post/1-billion-row-challenge-in-python/',
 };
 
-export async function capture(origin, output) {
+export async function capture(origin, output, setupPage = async () => {}) {
   const browser = await chromium.launch();
   await mkdir(output, {recursive:true});
   try {
     for (const theme of ['factory','simple']) {
       const page = await browser.newPage({baseURL:origin, reducedMotion:'reduce'});
+      await setupPage(page);
       await page.addInitScript(value => localStorage.setItem('terminal.theme', value), theme);
       for (const [width,height] of sizes) {
         await page.setViewportSize({width,height});

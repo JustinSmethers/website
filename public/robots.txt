@@ -1,0 +1,2 @@
+User-agent: *
+Sitemap: https://justinsmethers.com/sitemap.xml
